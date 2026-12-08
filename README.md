@@ -1,0 +1,27 @@
+# Firma Única
+
+Generador de firmas online: escribes tu nombre y el motor propone doce diseños de firma de trazo fino y continuo.
+Todo se calcula en el navegador; no hay servidor ni base de datos y ningún dato del usuario sale de su equipo.
+
+## Estructura
+
+- `index.html`: la aplicación completa (motor + interfaz en un solo archivo).
+- `privacidad.html`, `aviso-legal.html`, `404.html`: páginas estáticas.
+- `_headers`: cabeceras de seguridad para Cloudflare Pages (CSP, X-Frame-Options, etc.).
+- `robots.txt`, `sitemap.xml`, `og-image.png`, iconos y `site.webmanifest`: SEO y vista previa.
+- `fonts/`: Hanken Grotesk (SIL Open Font License 1.1, ver `fonts/OFL.txt`), servida desde el propio sitio.
+
+## Despliegue
+
+Cloudflare Pages conectado a este repositorio, rama `main`, sin comando de compilación y con `/` como directorio de salida.
+
+**Importante:** el `<script>` principal de `index.html` está autorizado en la CSP por su hash SHA-256.
+Si cambias ese script, recalcula el hash y actualízalo en `_headers`:
+
+```sh
+python3 -c "import re,hashlib,base64;h=open('index.html',encoding='utf-8').read();s=re.search(r'<script>(.*?)</script>',h,re.S).group(1);print(base64.b64encode(hashlib.sha256(s.encode()).digest()).decode())"
+```
+
+## Aviso
+
+Las firmas generadas son diseños de referencia sin validez legal. No deben usarse para imitar la firma de otra persona.

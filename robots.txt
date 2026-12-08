@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://firma-unica.pages.dev/sitemap.xml
