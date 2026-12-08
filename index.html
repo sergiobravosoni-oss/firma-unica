@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Crear firma online gratis con tu nombre · Generador de firmas | Firma Única</title>
+<title>Crear firma online gratis con tu nombre · Generador de firmas | HazmeMiFirma</title>
 <meta name="description" content="Crea tu firma online gratis con tu nombre: escribe tu nombre y el generador de firmas te propone 12 ideas de firma elegantes. Practica el trazo y descárgala en PNG o SVG.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://firma-unica.pages.dev/">
@@ -16,16 +16,16 @@
 <link rel="preload" href="/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_MX">
-<meta property="og:site_name" content="Firma Única">
-<meta property="og:title" content="Crear firma con tu nombre, online y gratis · Firma Única">
+<meta property="og:site_name" content="HazmeMiFirma">
+<meta property="og:title" content="Crear firma con tu nombre, online y gratis · HazmeMiFirma">
 <meta property="og:description" content="Escribe tu nombre y el generador te propone 12 firmas elegantes de trazo fino y continuo. Gratis, sin registro y sin enviar tus datos.">
 <meta property="og:url" content="https://firma-unica.pages.dev/">
 <meta property="og:image" content="https://firma-unica.pages.dev/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Ejemplos de firmas generadas por Firma Única">
+<meta property="og:image:alt" content="Ejemplos de firmas generadas por HazmeMiFirma">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Crear firma online gratis con tu nombre · Firma Única">
+<meta name="twitter:title" content="Crear firma online gratis con tu nombre · HazmeMiFirma">
 <meta name="twitter:description" content="Escribe tu nombre y descubre 12 diseños de firma elegantes. Gratis, sin registro.">
 <meta name="twitter:image" content="https://firma-unica.pages.dev/og-image.png">
 <script type="application/ld+json">
@@ -35,7 +35,7 @@
   {
    "@type": "WebApplication",
    "@id": "https://firma-unica.pages.dev/#app",
-   "name": "Firma Única",
+   "name": "HazmeMiFirma",
    "url": "https://firma-unica.pages.dev/",
    "description": "Crea tu firma online gratis con tu nombre: escribe tu nombre y el generador de firmas te propone 12 ideas de firma elegantes. Practica el trazo y descárgala en PNG o SVG.",
    "applicationCategory": "DesignApplication",
@@ -61,8 +61,8 @@
   {
    "@type": "WebSite",
    "@id": "https://firma-unica.pages.dev/#website",
-   "name": "Firma Única",
-   "alternateName": "Generador de firmas Firma Única",
+   "name": "HazmeMiFirma",
+   "alternateName": "Generador de firmas HazmeMiFirma",
    "url": "https://firma-unica.pages.dev/",
    "inLanguage": "es"
   },
@@ -75,7 +75,7 @@
      "name": "¿Cómo puedo crear mi firma con mi nombre?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Escribe tu nombre en Firma Única y el generador te muestra doce propuestas. Elige una, ajústala y practícala con el trazo lento y la hoja para calcar."
+      "text": "Escribe tu nombre en HazmeMiFirma y el generador te muestra doce propuestas. Elige una, ajústala y practícala con el trazo lento y la hoja para calcar."
      }
     },
     {
@@ -263,6 +263,86 @@ footer a{color:var(--blue-ink);text-decoration:underline;text-underline-offset:2
 .skip:focus{left:12px}
 footer.wrap{padding-block:34px 44px;margin-top:34px}
 footer p{margin:0}
+
+/* ===== HazmeMiFirma: movimiento estilo iOS (resortes suaves) ===== */
+:root{--spring:cubic-bezier(.34,1.56,.64,1);--soft:cubic-bezier(.22,1,.36,1)}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+button{transition:transform .45s var(--spring),background-color .2s,border-color .2s,color .2s,box-shadow .3s var(--soft),opacity .2s}
+button:active{transform:scale(.95);transition-duration:.12s}
+header.site{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 76%,transparent);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+header.site .top{padding:12px max(16px,4vw)}
+.logo svg{transition:transform .5s var(--spring)}
+@media (hover:hover){.logo:hover svg{transform:rotate(-6deg) scale(1.08)}}
+.ghost{border-radius:12px}
+@media (hover:hover){.ghost:hover{transform:translateY(-1px);box-shadow:0 6px 16px -8px rgba(32,66,201,.45)}}
+#name{transition:border-color .2s,box-shadow .35s var(--soft)}
+#name:focus{box-shadow:0 0 0 5px color-mix(in srgb,var(--blue) 16%,transparent)}
+.cta{border:0;color:#fff;background:linear-gradient(180deg,#3a5ff0,#2042c9);box-shadow:0 10px 24px -10px rgba(32,66,201,.75),inset 0 1px 0 rgba(255,255,255,.28)}
+.cta svg{color:#fff}
+@media (hover:hover){.cta:hover{background:linear-gradient(180deg,#4669f5,#2449d6);transform:translateY(-2px);box-shadow:0 14px 30px -12px rgba(32,66,201,.8),inset 0 1px 0 rgba(255,255,255,.3)}
+  .cta:hover svg{stroke-dasharray:150;animation:inkdraw 1s var(--soft)}}
+.cta:active{background:linear-gradient(180deg,#2f55e6,#1b3ab4)}
+@keyframes inkdraw{from{stroke-dashoffset:150}to{stroke-dashoffset:0}}
+/* variaciones del nombre */
+.vari{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line)}
+.vari[hidden]{display:none}
+.vari-t{margin:0;display:flex;gap:9px;align-items:flex-start;font-size:14px;color:var(--muted);flex:1 1 300px}
+.vari-t b{color:var(--ink)}
+.vari-t svg{width:20px;height:20px;flex:none;color:var(--blue);margin-top:1px}
+.vchips{display:flex;flex-wrap:wrap;gap:8px}
+.vchip{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14.5px;letter-spacing:.01em;animation:vin .5s var(--spring) both;animation-delay:calc(var(--i,0) * 45ms)}
+.vchip.back{color:var(--muted);font-weight:500}
+.vchip.back::before{content:"↺ ";}
+.vchip.on{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0d1120)}
+@media (hover:hover){.vchip:hover{border-color:var(--blue);color:var(--blue-ink);transform:translateY(-2px)}.vchip.on:hover{color:light-dark(#fff,#0d1120)}}
+@keyframes vin{from{opacity:0;transform:translateY(6px) scale(.92)}to{opacity:1;transform:none}}
+/* selector de estilos con muestra */
+.stylepick{margin-top:22px}
+.sp-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:12px}
+.sp-t{font-size:19px;margin:0}
+.sp-s{font-size:14px;color:var(--muted)}
+.styles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.sty{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 7px 11px;border:1.5px solid var(--line);border-radius:18px;background:var(--surface);text-align:left;
+  box-shadow:0 1px 2px rgba(15,23,42,.05);animation:vin .55s var(--spring) both}
+.sty:nth-child(2){animation-delay:30ms}.sty:nth-child(3){animation-delay:60ms}.sty:nth-child(4){animation-delay:90ms}.sty:nth-child(5){animation-delay:120ms}
+.sty:nth-child(6){animation-delay:150ms}.sty:nth-child(7){animation-delay:180ms}.sty:nth-child(8){animation-delay:210ms}.sty:nth-child(9){animation-delay:240ms}.sty:nth-child(10){animation-delay:270ms}
+.sty-prev{display:grid;place-items:center;width:100%;height:66px;border-radius:12px;background:#fff;overflow:hidden;margin-bottom:7px;border:1px solid light-dark(#eef1f7,transparent)}
+.sty-prev img{width:88%;height:58px;object-fit:contain;transition:transform .6s var(--spring)}
+.sty-prev.all{background:linear-gradient(135deg,#3a5ff0,#2042c9)}
+.sty-prev.all svg{width:84px;height:38px;color:#fff}
+.sty-name{font-weight:700;font-size:15px;padding-inline:5px}
+.sty-desc{font-size:12.5px;line-height:1.3;color:var(--muted);padding-inline:5px}
+.sty-check{position:absolute;top:12px;right:12px;width:24px;height:24px;border-radius:50%;background:var(--blue);color:light-dark(#fff,#0d1120);display:grid;place-items:center;
+  transform:scale(0);opacity:0;transition:transform .45s var(--spring),opacity .2s;box-shadow:0 4px 10px -3px rgba(32,66,201,.6)}
+.sty-check svg{width:15px;height:15px}
+.sty.on{border-color:var(--blue);box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 16%,transparent),0 10px 24px -14px rgba(32,66,201,.6)}
+.sty.on .sty-check{transform:scale(1);opacity:1}
+.sty.on .sty-name{color:var(--blue-ink)}
+@media (hover:hover){.sty:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--blue) 55%,var(--line));box-shadow:0 14px 28px -16px rgba(20,30,80,.35)}
+  .sty:hover .sty-prev img{transform:scale(1.06) rotate(-1deg)}}
+@media (max-width:900px){.styles{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:4px 4px 12px;margin:0 -4px;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .styles::-webkit-scrollbar{display:none}.sty{flex:0 0 150px;scroll-snap-align:start}}
+/* tarjetas: entrada escalonada con desenfoque, como en iOS */
+.grid .card.in{animation:cardin .7s var(--soft) both}
+.grid .card.in:nth-child(2){animation-delay:40ms}.grid .card.in:nth-child(3){animation-delay:80ms}.grid .card.in:nth-child(4){animation-delay:120ms}
+.grid .card.in:nth-child(5){animation-delay:160ms}.grid .card.in:nth-child(6){animation-delay:200ms}.grid .card.in:nth-child(7){animation-delay:240ms}
+.grid .card.in:nth-child(8){animation-delay:280ms}.grid .card.in:nth-child(9){animation-delay:320ms}.grid .card.in:nth-child(10){animation-delay:360ms}
+.grid .card.in:nth-child(11){animation-delay:400ms}.grid .card.in:nth-child(12){animation-delay:440ms}
+@keyframes cardin{from{opacity:0;transform:translateY(16px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.card:not(.skel){transition:transform .5s var(--soft),box-shadow .5s var(--soft),border-color .3s}
+@media (hover:hover){.card:not(.skel):not(.adjcard):hover{transform:translateY(-4px);box-shadow:0 18px 40px -20px rgba(20,30,80,.35);border-color:color-mix(in srgb,var(--blue) 35%,var(--line))}}
+.qb.on svg{animation:pop .5s var(--spring)}
+@keyframes pop{0%{transform:scale(.55)}55%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media (hover:hover){.act:hover{transform:translateY(-1px)}}
+.sw button{transition:transform .45s var(--spring),box-shadow .25s}
+@media (hover:hover){.sw button:hover{transform:scale(1.15)}}
+.sw button.on{transform:scale(1.12)}
+.chip.on{box-shadow:0 6px 14px -8px rgba(32,66,201,.7)}
+.panelx:not([hidden]){animation:panelin .55s var(--soft) both}
+@keyframes panelin{from{opacity:0;transform:translateY(-10px) scale(.985)}to{opacity:1;transform:none}}
+.genbar span{transition:width .35s var(--soft)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grid .card.in,.sty,.vchip,.panelx{animation:none!important;filter:none!important}}
 </style>
 </head>
 <body>
@@ -280,9 +360,9 @@ footer p{margin:0}
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M3 18c3-1 4-5 7-5s2 4 5 4 3-3 6-5M14 4l3 3-6 6H8v-3l6-6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
-<header class="wrap">
-  <div class="top">
-    <a class="logo" href="/" aria-label="Firma Única, inicio"><svg aria-hidden="true"><use href="#i-logo"/></svg>Firma Única</a>
+<header class="site">
+  <div class="wrap top">
+    <a class="logo" href="/" aria-label="HazmeMiFirma, inicio"><svg aria-hidden="true"><use href="#i-logo"/></svg>HazmeMiFirma</a>
     <button class="ghost" id="drOpen" title="Dibuja tu firma actual y el motor la mejora"><svg aria-hidden="true"><use href="#i-pen"/></svg>Mejorar la mía</button>
   </div>
 </header>
@@ -295,8 +375,16 @@ footer p{margin:0}
       <input id="name" type="text" placeholder="Tu nombre completo, o solo una inicial" maxlength="40" autocomplete="off" aria-label="Nombre">
       <button class="cta" id="more"><svg aria-hidden="true"><use href="#i-logo"/></svg>Nuevas firmas</button>
     </div>
+    <div class="vari" id="vari">
+      <p class="vari-t"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span><b>Prueba variaciones de tu nombre.</b> Cada forma da firmas distintas; escoge la que más se adecue a lo que buscas.</span></p>
+      <div class="vchips" id="variChips" aria-label="Variaciones del nombre"></div>
+    </div>
+    <div class="stylepick">
+      <div class="sp-head"><h2 class="sp-t">Elige un estilo de firma</h2><span class="sp-s">Toca uno para ver solo firmas de ese tipo</span></div>
+      <div class="styles" id="fams" role="radiogroup" aria-label="Estilo de firma"></div>
+    </div>
     <div class="opts">
-      <span class="k">Estilo</span><div class="chips" id="fams"></div>
       <span class="k">Pluma</span>
       <div class="line">
         <div class="sw" id="inks" aria-label="Color de tinta"></div>
@@ -401,11 +489,11 @@ footer p{margin:0}
 </div>
 </main>
 <footer class="wrap">
-    <p>© 2026 Firma Única · Generador de firmas que funciona por completo en tu navegador.<br>
+    <p>© 2026 HazmeMiFirma · Generador de firmas que funciona por completo en tu navegador.<br>
     Son diseños de estilo: para documentos oficiales practica tu firma a mano y úsala siempre igual.</p>
     <nav aria-label="Enlaces legales"><a href="/privacidad">Privacidad</a><a href="/aviso-legal">Aviso legal</a></nav>
 </footer>
-<noscript><p style="text-align:center;padding:16px">Firma Única necesita JavaScript para dibujar las firmas.</p></noscript>
+<noscript><p style="text-align:center;padding:16px">HazmeMiFirma necesita JavaScript para dibujar las firmas.</p></noscript>
 
 <script>
 'use strict';
@@ -2108,11 +2196,43 @@ const opts = progress => ({ color: state.ink, bg: state.bg, mul: state.mul, prog
 const PEN_MM = { '0.3': .65, '0.5': 1, '0.7': 1.4 };
 const penOf = spec => PEN_MM[(spec.adj && spec.adj.pen) || '0.5'] || 1;
 
-[['todas','Todas'], ...FAM_KEYS.map(k => [k, FAMILIES[k].label])].forEach(([k, label]) => {
-  const b = document.createElement('button'); b.className = 'chip' + (k === state.family ? ' on' : ''); b.textContent = label;
-  b.onclick = () => { state.family = k; [...$('fams').children].forEach(x => x.classList.toggle('on', x === b)); newSlots(); };
+const STY_INFO = { todas:['Todas','Mezcla de todos los estilos'], elegante:['Elegante','Curvas amplias y subrayado'], ejecutiva:['Ejecutiva','Inicial + apellido, inclinada'],
+  artistica:['Artística','Mayúsculas grandes y rúbrica'], vertical:['Vertical','Trazo alto y angosto'], rapida:['Rápida','Pocas letras y una onda'],
+  monograma:['Monograma','Tus iniciales entrelazadas'], creativa:['Creativa','Con más personalidad'], clasica:['Clásica','Cursiva tradicional'], legible:['Legible','Se lee con claridad'] };
+const CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+['todas', ...FAM_KEYS].forEach(k => {
+  const d = STY_INFO[k] || [FAMILIES[k].label, ''], b = document.createElement('button');
+  b.type = 'button'; b.className = 'sty' + (k === state.family ? ' on' : ''); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(k === state.family));
+  b.innerHTML = '<span class="sty-prev' + (k === 'todas' ? ' all' : '') + '">' + (k === 'todas' ? '<svg aria-hidden="true"><use href="#i-logo"/></svg>' : '<img src="/img/estilos/' + k + '.svg" alt="" width="160" height="64" decoding="async">') +
+    '</span><span class="sty-name">' + d[0] + '</span><span class="sty-desc">' + d[1] + '</span><span class="sty-check">' + CHECK_SVG + '</span>';
+  b.onclick = () => { state.family = k; [...$('fams').children].forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+    b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); newSlots(); };
   $('fams').appendChild(b);
 });
+/* Variaciones del nombre: AnaMartínez, AMartínez, AMTZ, AnaM… (el motor da resultados distintos con cada una) */
+const noAcc = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const capW = w => w.charAt(0).toLocaleUpperCase('es') + w.slice(1);
+function nameVariants(v){
+  const t = tokensOf(v); if (!t.length) return [];
+  const first = t[0], last = t.length > 1 ? t[t.length - 1] : '', out = [];
+  if (last){
+    const cons = noAcc(last).toUpperCase().replace(/[^BCDFGHJKLMNPQRSTVWXYZÑ]/g, ''), ab = cons.length >= 3 ? cons[0] + cons[cons.length >> 1] + cons[cons.length - 1] : cons;
+    out.push(capW(first) + capW(last), first[0].toUpperCase() + capW(last), noAcc(first[0]).toUpperCase() + ab, capW(first) + last[0].toUpperCase(), capW(last));
+    if (t.length > 2) out.push(t.map(w => w[0].toUpperCase()).join(''));
+  } else if (first.length > 2) out.push(first[0].toUpperCase(), first.slice(0, 3), capW(first) + '.');
+  return [...new Set(out)].filter(x => x && x !== v.trim());
+}
+let baseName = nameEl.value;
+function renderVari(){
+  const box = $('variChips'), cur = nameEl.value.trim(), vs = nameVariants(baseName); box.innerHTML = '';
+  if (cur !== baseName.trim() && tokensOf(baseName).length) vs.unshift(baseName.trim());
+  vs.slice(0, 6).forEach((v, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'vchip' + (v === cur ? ' on' : '') + (v === baseName.trim() ? ' back' : '');
+    b.style.setProperty('--i', i); b.textContent = v; b.title = 'Probar «' + v + '»';
+    b.onclick = () => { nameEl.value = v; newSlots(); renderVari(); }; box.appendChild(b); });
+  $('vari').hidden = !vs.length;
+}
+nameEl.addEventListener('input', () => { baseName = nameEl.value; renderVari(); });
+renderVari();
 INKS.forEach(c => { const b = document.createElement('button'); b.style.background = c; b.dataset.ink = c; b.setAttribute('aria-label', 'Tinta ' + c);
   if (c === state.ink) b.className = 'on'; b.onclick = () => setInk(c); $('inks').appendChild(b); });
 function setInk(c){ state.ink = c; [...$('inks').children].forEach(x => x.classList.toggle('on', x.dataset.ink === c)); repaintAll(); }
@@ -2686,7 +2806,7 @@ function practicePDF(g, spec, name){
   // renglones libres
   text(18, y + 2, 8, 'Práctica libre', .45); y += 8;
   while (y + 14 < PH - 12){ line(18, 192, y + 12, .7); y += 19; }
-  text(18, PH - 8, 6.5, 'Firma Única · generador de firmas', .6);
+  text(18, PH - 8, 6.5, 'HazmeMiFirma · generador de firmas', .6);
   // ensamblado PDF (WinAnsi: acentos y ñ del español van directo como bytes Latin-1)
   const objs = [];
   objs.push('<< /Type /Catalog /Pages 2 0 R >>');
@@ -2780,7 +2900,7 @@ $('one').onchange = e => { state.one = e.target.checked; rankProgressive(); };
 // la animación ya no es opción: cada firma se escribe al aparecer y al tocarla (salvo "reducir movimiento" del sistema)
 let rsz = 0; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(repaintAll, 150); });
 
-nameEl.value = 'Ana Martínez';
+nameEl.value = 'Ana Martínez'; baseName = nameEl.value; renderVari();
 newSlots(); renderFavs();
 
 /* Cuando lleguen las fuentes, reconstruye las firmas legibles con medidas reales */

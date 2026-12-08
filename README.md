@@ -1,4 +1,4 @@
-# Firma Única
+# HazmeMiFirma
 
 Generador de firmas online: escribes tu nombre y el motor propone doce diseños de firma de trazo fino y continuo.
 Todo se calcula en el navegador; no hay servidor ni base de datos y ningún dato del usuario sale de su equipo.
