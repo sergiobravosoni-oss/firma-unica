@@ -342,6 +342,54 @@ header.site .top{padding:12px max(16px,4vw)}
 .panelx:not([hidden]){animation:panelin .55s var(--soft) both}
 @keyframes panelin{from{opacity:0;transform:translateY(-10px) scale(.985)}to{opacity:1;transform:none}}
 .genbar span{transition:width .35s var(--soft)}
+
+/* ===== Ronda 2: panel compacto, acentos por estilo, favoritas ===== */
+.wrap{max-width:1440px}
+.studio .wrap{padding-block:16px 14px}
+h1{font-size:clamp(23px,2.3vw,31px);margin:0 0 2px}
+.lead{font-size:15px;margin:0 0 12px;max-width:none}
+#name{font-size:19px;padding:10px 16px}
+.cta{padding:10px 20px;font-size:16px}
+.vari{margin-top:8px;padding:2px 2px;border:0;background:none;gap:6px 12px}
+.vari-t{flex:0 1 auto;font-size:13.5px;align-items:center}
+.vchip{padding:5px 12px;font-size:14px}
+.stylepick{margin-top:8px}
+.sp-head{margin-bottom:8px}.sp-t{font-size:16px}.sp-s{font-size:13px}
+.sty{padding:5px 5px 8px;border-radius:14px;gap:0}
+.sty-prev{height:50px;margin-bottom:6px;border-radius:10px;box-shadow:inset 0 -3px 0 var(--acc,transparent)}
+.sty-prev img{height:44px;width:92%}
+.sty-prev.all svg{width:62px;height:28px}
+.sty-name{font-size:13.5px;display:flex;align-items:center;gap:6px}
+.sty-name::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc,var(--blue));flex:none}
+.sty-desc{display:none}
+.sty-check{top:8px;right:8px;width:20px;height:20px;background:var(--acc,var(--blue))}
+.sty-check svg{width:13px;height:13px}
+.sty.on{border-color:var(--acc,var(--blue));box-shadow:0 0 0 3px color-mix(in srgb,var(--acc,var(--blue)) 22%,transparent),0 10px 24px -14px rgba(32,66,201,.6)}
+.sty.on .sty-name{color:inherit}
+@media (min-width:1100px){.styles{grid-template-columns:repeat(10,minmax(0,1fr));gap:10px}}
+@media (max-width:900px){.sty{flex:0 0 128px}}
+.opts{margin-top:12px;gap:10px 14px}
+@media (min-width:1280px){.opts{grid-template-columns:auto auto auto minmax(0,1fr)}.opts>.k:nth-of-type(2){margin-left:10px}}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+[data-fam=todas]{--acc:#2f55e6}[data-fam=elegante]{--acc:#7c4dff}[data-fam=ejecutiva]{--acc:#2f6bff}[data-fam=artistica]{--acc:#e0457b}
+[data-fam=vertical]{--acc:#0f9fb4}[data-fam=rapida]{--acc:#f29a1a}[data-fam=monograma]{--acc:#12a37a}[data-fam=creativa]{--acc:#ff6a3d}
+[data-fam=clasica]{--acc:#b07d3c}[data-fam=legible]{--acc:#64748b}
+.card[data-fam] .head{box-shadow:inset 0 3px 0 var(--acc)}
+.card[data-fam] .tag b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:1px}
+.card[data-fam]:not(.skel):hover{border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.info[data-mixlabel]:not([data-mixlabel=""])::after{content:attr(data-mixlabel);display:inline-block;margin-top:3px;font-size:11.5px;font-weight:600;color:var(--acc);
+  background:color-mix(in srgb,var(--acc) 12%,transparent);padding:1px 8px;border-radius:999px}
+.favbtn{position:relative}
+.favbtn svg{color:#f5b301}
+.badge{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--blue);color:light-dark(#fff,#0d1120);font-size:12.5px;font-weight:700;display:inline-grid;place-items:center;margin-left:2px}
+.badge.zero{background:var(--line);color:var(--muted)}
+.badge.bump{animation:pop .5s var(--spring)}
+.favbtn[aria-expanded=true]{border-color:var(--blue);background:var(--blue-soft);color:var(--blue-ink)}
+.favpanel{margin-top:18px}
+.favpanel .cnt{color:var(--muted);font-weight:600;font-size:16px}
+#mixGrid.busy{opacity:.5;transition:opacity .2s}
+.favbtn{white-space:nowrap}
+@media (max-width:520px){.favbtn .favtxt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.favbtn{padding:8px 10px;gap:4px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grid .card.in,.sty,.vchip,.panelx{animation:none!important;filter:none!important}}
 </style>
 </head>
@@ -363,21 +411,22 @@ header.site .top{padding:12px max(16px,4vw)}
 <header class="site">
   <div class="wrap top">
     <a class="logo" href="/" aria-label="HazmeMiFirma, inicio"><svg aria-hidden="true"><use href="#i-logo"/></svg>HazmeMiFirma</a>
-    <button class="ghost" id="drOpen" title="Dibuja tu firma actual y el motor la mejora"><svg aria-hidden="true"><use href="#i-pen"/></svg>Mejorar la mía</button>
+    <button class="ghost favbtn" id="favOpen" aria-expanded="false" aria-controls="favWrap"><svg aria-hidden="true"><use href="#i-star-on"/></svg><span class="favtxt">Mis favoritas</span><span class="badge" id="favN" aria-label="guardadas">0</span></button>
+    <button id="drOpen" hidden></button>
   </div>
 </header>
 <main id="main">
 <section class="studio" aria-label="Controles">
   <div class="wrap">
     <h1>Crea tu firma con tu nombre, online y gratis</h1>
-    <p class="lead">Escribe tu nombre y este generador de firmas te propone doce ideas de firma elegantes, de trazo fino y continuo. Toca una para verla escribirse.</p>
+    <p class="lead">Escribe tu nombre y este generador de firmas te propone doce ideas de firma elegantes, de trazo fino y continuo. Toca una para editarla.</p>
     <div class="namebar">
       <input id="name" type="text" placeholder="Tu nombre completo, o solo una inicial" maxlength="40" autocomplete="off" aria-label="Nombre">
       <button class="cta" id="more"><svg aria-hidden="true"><use href="#i-logo"/></svg>Nuevas firmas</button>
     </div>
     <div class="vari" id="vari">
       <p class="vari-t"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span><b>Prueba variaciones de tu nombre.</b> Cada forma da firmas distintas; escoge la que más se adecue a lo que buscas.</span></p>
+      <span title="Cada forma de escribir tu nombre da firmas distintas: escoge la que más se adecue a lo que buscas"><b>Prueba variaciones de tu nombre</b> · cada forma da firmas distintas</span></p>
       <div class="vchips" id="variChips" aria-label="Variaciones del nombre"></div>
     </div>
     <div class="stylepick">
@@ -401,6 +450,18 @@ header.site .top{padding:12px max(16px,4vw)}
   </div>
 </section>
 <div class="wrap">
+  <div id="favWrap" class="panelx favpanel" hidden>
+    <div class="sechead"><h2>Mis favoritas <span class="cnt" id="favN2"></span></h2><span class="btns">
+      <button class="ic" id="favClose" title="Cerrar">Cerrar ✕</button></span></div>
+    <p class="hint" id="favEmpty" hidden>Aún no tienes favoritas. Toca la ☆ de una firma para guardarla aquí (se queda solo en este navegador).</p>
+    <div class="grid" id="favs"></div>
+    <div id="mixWrap" hidden>
+      <div class="sechead"><h2>Inspiradas en tus favoritas</h2><span class="btns"><button class="ic" id="mixMore" title="Generar otra mezcla">Otra mezcla</button></span></div>
+      <p class="hint">Combinan los mejores rasgos de las firmas que guardaste: estilo, inclinación, tamaño de la inicial, rúbrica y complejidad.</p>
+      <div class="genbar" id="mixBar" hidden><span style="width:40%"></span></div>
+      <div class="grid" id="mixGrid"></div>
+    </div>
+  </div>
   <div id="drawWrap" class="panelx" hidden>
     <div class="sechead"><h2>Tu firma, mejorada</h2><span class="btns">
       <button class="ic" id="drUndo" title="Quitar el último trazo">Deshacer</button>
@@ -449,10 +510,6 @@ header.site .top{padding:12px max(16px,4vw)}
   <div class="genbar" id="genBar" hidden role="progressbar" aria-label="Creando firmas"><span></span></div>
   <div class="grid" id="grid"></div>
 
-  <div id="favWrap" hidden>
-    <div class="sechead"><h2>Mis favoritas</h2></div>
-    <div class="grid" id="favs"></div>
-  </div>
 
   <section class="info-sec" aria-labelledby="como">
     <h2 id="como">Cómo crear tu firma online en tres pasos</h2>
@@ -463,7 +520,7 @@ header.site .top{padding:12px max(16px,4vw)}
     </ol>
     <h2>Un generador de firmas que dibuja como una mano</h2>
     <p>Las firmas no salen de una tipografía. Cada una se dibuja como lo haría una mano: trazos suaves y continuos, enlaces entre letras, rúbricas, lazos y monogramas, con un solo grosor fino como el de una pluma de gel. Por eso sirven como modelo real para aprender a hacer tu firma a mano, no solo como imagen.</p>
-    <p>¿Ya tienes una firma y no te convence? Dibújala con el ratón o con el dedo en «Mejorar la mía» y el creador de firmas te propone versiones más fluidas y elegantes que conservan tu forma.</p>
+    <p>Guarda con la ☆ las firmas que más te gusten y abre «Mis favoritas»: el creador de firmas mezcla sus rasgos (estilo, inclinación, inicial, rúbrica) y te propone nuevas firmas inspiradas en ellas.</p>
     <h2>Ideas de firmas para cada estilo</h2>
     <ul>
       <li><strong>Firma con nombre y apellido:</strong> legible y formal, ideal para contratos, trámites y el trabajo.</li>
@@ -2202,7 +2259,7 @@ const STY_INFO = { todas:['Todas','Mezcla de todos los estilos'], elegante:['Ele
 const CHECK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 ['todas', ...FAM_KEYS].forEach(k => {
   const d = STY_INFO[k] || [FAMILIES[k].label, ''], b = document.createElement('button');
-  b.type = 'button'; b.className = 'sty' + (k === state.family ? ' on' : ''); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(k === state.family));
+  b.type = 'button'; b.dataset.fam = k; b.title = d[1]; b.className = 'sty' + (k === state.family ? ' on' : ''); b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(k === state.family));
   b.innerHTML = '<span class="sty-prev' + (k === 'todas' ? ' all' : '') + '">' + (k === 'todas' ? '<svg aria-hidden="true"><use href="#i-logo"/></svg>' : '<img src="/img/estilos/' + k + '.svg" alt="" width="160" height="64" decoding="async">') +
     '</span><span class="sty-name">' + d[0] + '</span><span class="sty-desc">' + d[1] + '</span><span class="sty-check">' + CHECK_SVG + '</span>';
   b.onclick = () => { state.family = k; [...$('fams').children].forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
@@ -2275,10 +2332,10 @@ const specKey = sp => [sp.seed, sp.family, ...(sp.vPrev || []).map(v => v[1]), s
 function isFavSeed(spec){ const k = specKey(spec); return favs.some(f => specKey(f) === k); }
 function setStar(card){ if (card.isFav) return; const b = card.el.querySelector('[data-a=fav]'), on = isFavSeed(card.spec);
   b.innerHTML = `<svg aria-hidden="true"><use href="#i-${on ? 'star-on' : 'star'}"/></svg>`; b.classList.toggle('on', on); b.title = on ? 'Quitar de favoritas' : 'Guardar en favoritas'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Quitar de favoritas' : 'Guardar en favoritas'); }
-function syncStars(){ state.cards.forEach(setStar); nearCards.forEach(setStar); (typeof drCards !== 'undefined' ? drCards : []).forEach(setStar); }
+function syncStars(){ state.cards.forEach(setStar); nearCards.forEach(setStar); (typeof mixCards !== 'undefined' ? mixCards : []).forEach(setStar); (typeof drCards !== 'undefined' ? drCards : []).forEach(setStar); }
 
 function makeCard(spec, holder, isFav){
-  const el = document.createElement('div'); el.className = 'card';
+  const el = document.createElement('div'); el.className = 'card'; el.dataset.fam = spec.family;
   // (rediseño 2026-12-07) arriba a la derecha: gusto, otra variante y guardar; abajo, las 4 acciones principales con nombre;
   // en la esquina de la hoja, cómo se vería en la firma de un correo
   const I = id => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
@@ -2289,7 +2346,7 @@ function makeCard(spec, holder, isFav){
         <button class="qb" data-a="re" title="Otra versión de este estilo" aria-label="Otra versión">${I('re')}</button>
         <button class="qb" data-a="fav" title="${isFav ? 'Quitar de favoritas' : 'Guardar en favoritas'}" aria-label="${isFav ? 'Quitar de favoritas' : 'Guardar'}">${I(isFav ? 'x' : 'star')}</button>
       </div></div>
-    <div class="sheet" title="Toca para verla escribirse" tabindex="0" role="button" aria-label="Ver cómo se escribe la firma">
+    <div class="sheet" title="Toca para editarla" tabindex="0" role="button" aria-label="Editar esta firma">
       <canvas width="${W}" height="${H}" role="img" aria-label="Firma generada"></canvas>
       <button class="mail" data-a="mail" title="Así se vería al pie de un correo (toca para ver más contextos)"><span class="mailthumb"></span><span>En un correo</span></button>
     </div>
@@ -2319,8 +2376,8 @@ function makeCard(spec, holder, isFav){
     const mt = el.querySelector('.mailthumb'); try { mt.innerHTML = card.geom && !card.geom.text ? contextSVG('correo', card.geom, card.spec, state.ink === LIGHT_INK ? '#111111' : state.ink, card.tokens().join(' ')) : ''; } catch (e){ mt.innerHTML = ''; }
     el.querySelector('[data-a=mail]').hidden = !mt.innerHTML;
   };
-  el.querySelector('.sheet').onclick = e => { if (!e.target.closest('button')) animateCard(card); };
-  el.querySelector('.sheet').onkeydown = e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); animateCard(card); } };   // tocar la hoja: se vuelve a escribir
+  el.querySelector('.sheet').onclick = e => { if (!e.target.closest('button')) openAdjust(card); };
+  el.querySelector('.sheet').onkeydown = e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openAdjust(card); } };   // tocar la hoja: se vuelve a escribir
   el.querySelector('[data-a=mail]').onclick = () => { openAdjust(card); setCtx('correo'); $('ctxView').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); };
   el.querySelector('[data-a=re]').onclick = () => {
     // otra variante del mismo estilo: la mejor de 5 candidatas
@@ -2535,7 +2592,7 @@ function newSlots(){
   const fams = state.family === 'todas' ? FAM_KEYS : [state.family];
   let pool = fams;
   if (fams.length > 1){ const liked = fams.filter(f => (prefs.fam[f] || 0) >= 2), ok = fams.filter(f => (prefs.fam[f] || 0) > -3);
-    pool = [...(ok.length >= 4 ? ok : fams), ...liked]; }   // los estilos que te gustan salen más; los que descartaste, menos
+    pool = [...(ok.length >= 4 ? ok : fams), ...liked, ...[...new Set(favs.map(f => f.family))].filter(f => fams.includes(f))]; }   // los estilos que te gustan salen más; los que descartaste, menos
   const order = []; while (order.length < SLOT_COUNT) order.push(...[...pool].sort(() => Math.random() - .5));
   // monograma: el arquetipo más débil y el menos frecuente en firmas reales (<1 %): a lo más una casilla en "Todas"
   if (fams.length > 1) for (const lim of ['monograma', 'legible']){ let seen = 0; for (let i = 0; i < order.length; i++) if (order[i] === lim && seen++) order[i] = pick(Math.random, ['clasica', 'elegante', 'ejecutiva']); }   // (Fase 1) Legible parece tipografía: también una sola
@@ -2880,13 +2937,13 @@ function rebuildAll(){
   if (!tokensOf(nameEl.value).length || !state.cards.length) return renderGrid(false);
   state.cards.forEach((c, i) => { animating.delete(c); if (state.slots[i]) c.spec = state.slots[i]; c.rebuild(); setStar(c); c.draw(1); });
 }
-function repaintAll(){ if (adjCard) renderAdjust(false); [...state.cards, ...favCards, ...nearCards].forEach(c => { c.cv.classList.toggle('checker', state.bg === 'none');
+function repaintAll(){ if (adjCard) renderAdjust(false); [...state.cards, ...favCards, ...nearCards, ...mixCards].forEach(c => { c.cv.classList.toggle('checker', state.bg === 'none');
   if (animating.has(c)){ c.drawn = 0; c.draw(0); } else c.draw(1); }); }   // si está animando, reinicia la tinta con el color nuevo
 
 function saveFavs(){ try { localStorage.setItem('firmas-fav', JSON.stringify(favs)); } catch(e){ /* almacenamiento lleno o privado */ } }
 function renderFavs(){
   favCards.forEach(c => animating.delete(c));
-  favsEl.innerHTML = ''; favCards = []; favWrap.hidden = !favs.length;
+  favsEl.innerHTML = ''; favCards = []; favUI();
   favs.forEach(f => { const c = makeCard(f, favsEl, true); c.rebuild(); c.draw(1); favCards.push(c); });
 }
 
@@ -2899,6 +2956,61 @@ $('dpi').onchange = e => { state.dpi = +e.target.value; };
 $('one').onchange = e => { state.one = e.target.checked; rankProgressive(); };
 // la animación ya no es opción: cada firma se escribe al aparecer y al tocarla (salvo "reducir movimiento" del sistema)
 let rsz = 0; window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(repaintAll, 150); });
+
+
+/* ===== Mis favoritas + mezclas (2026-12-08) =====
+   Las propuestas "inspiradas" combinan rasgos de las favoritas: cercana (la misma firma reescrita), cruce (estilo y forma de
+   una + rúbrica, inclinación, inicial y complejidad interpolados con otra) y estilo cruzado (familia de otra, ajustes de ésta).
+   Se construyen 2 candidatas por casilla en los workers y se queda la de mejor puntaje. Siempre con el nombre escrito ahora. */
+let mixCards = [], mixGen = 0;
+const ADJ0 = { slant: 0, cap: 1, scrib: 1, rub: true, pen: '0.5' }, MIX_LABEL = { near: 'Cercana a tu favorita', cruce: 'Cruce de 2 favoritas', estilo: 'Tu estilo + otra favorita' };
+function favUI(){
+  const n = favs.length; $('favN').textContent = n; $('favN').classList.toggle('zero', !n); $('favN2').textContent = n ? '(' + n + ')' : '';
+  $('favEmpty').hidden = !!n; $('mixWrap').hidden = !n;
+  const b = $('favN'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+}
+function mixSpecs(n){
+  const F = favs.filter(f => !f.drawn && FAMILIES[f.family]); if (!F.length) return [];
+  const name = tokensOf(nameEl.value).length ? nameEl.value.trim() : (F[0].name || 'Firma'), R = Math.random, lerp = (a, b, t) => a + (b - a)*t, out = [];
+  const modeOf = f => { const c = favCards.find(c => c.spec === f); return f.mode || (c && c.geom && c.geom.mode) || undefined; };
+  for (let i = 0; i < n; i++){
+    const A = F[i % F.length], B = F.length > 1 ? F[(F.indexOf(A) + 1 + Math.floor(R()*(F.length - 1))) % F.length] : A;
+    const kind = F.length === 1 ? 'near' : ['cruce', 'estilo', 'near', 'cruce'][i % 4], base = kind === 'estilo' ? B : A, oth = kind === 'estilo' ? A : B;
+    const a = { ...ADJ0, ...(base.adj || {}) }, b = { ...ADJ0, ...(oth.adj || {}) }, t = .3 + R()*.4;
+    const sp = { ...base, near: true, name, mode: kind === 'cruce' && R() < .5 ? modeOf(oth) : modeOf(base), cplx: kind === 'cruce' ? (R() < .5 ? (oth.cplx ?? 2) : (base.cplx ?? 2)) : (base.cplx ?? 2),
+      vPrev: [...(base.vPrev || []), ...(base.vAmt ? [[base.vAmt, base.vSeed]] : [])], vAmt: kind === 'near' ? .08 + R()*.08 : .1 + R()*.08, vSeed: randSeed(),
+      flSeed: kind === 'near' ? (R() < .5 ? base.flSeed : randSeed()) : (oth.flSeed ?? oth.seed),
+      adj: kind === 'near' ? { ...a } : { slant: +lerp(a.slant, b.slant, t).toFixed(3), cap: +lerp(a.cap, b.cap, t).toFixed(3), scrib: +lerp(a.scrib, b.scrib, t).toFixed(3), rub: R() < .5 ? a.rub : b.rub, pen: a.pen },
+      mix: kind };
+    delete sp.drawn; out.push(sp);
+  }
+  return out;
+}
+async function renderMix(){
+  const gen = ++mixGen, mixEl = $('mixGrid'), N = 12; if (!favs.length) return;
+  $('mixBar').hidden = false; mixEl.classList.add('busy');
+  const cand = mixSpecs(N*3), tkOf = sp => tokensOf(sp.name);
+  let gs = null; try { gs = await POOL.buildMany(cand.map(sp => ({ spec: sp, tk: tkOf(sp), cplx: sp.cplx ?? 2 }))); } catch (e){ gs = null; }
+  if (gen !== mixGen) return;
+  // elección con variedad: puntaje menos castigo por parecerse (huella visual) a tus favoritas o a las ya elegidas
+  const ref = favCards.filter(c => c.geom).map(c => { try { return sigDesc(c.geom); } catch (e){ return null; } }).filter(Boolean), pickD = [], pick = [];
+  const pool = cand.map((sp, i) => { const g = gs && gs[i] && gs[i] !== 'ERR' ? gs[i] : null; let d = null; try { d = g ? sigDesc(g) : null; } catch (e){} return { sp, g, d, s: g && g.q ? g.q.score : 0 }; }).filter(x => x.g && x.d);
+  while (pick.length < N && pool.length){
+    let bi = -1, bv = -Infinity;
+    pool.forEach((x, i) => { let dmin = Infinity; for (const q of ref) dmin = Math.min(dmin, descDist(x.d, q)); let dp = Infinity; for (const q of pickD) dp = Math.min(dp, descDist(x.d, q));
+      const v = x.s - 14*Math.max(0, 1 - dmin/.75) - 14*Math.max(0, 1 - dp/.75) - (Math.min(dmin, dp) < .12 ? 40 : 0); if (v > bv){ bv = v; bi = i; } });
+    const [x] = pool.splice(bi, 1); pick.push(x.sp); pickD.push(x.d);
+  }
+  mixCards.forEach(c => animating.delete(c)); mixEl.innerHTML = ''; mixCards = [];
+  pick.forEach(sp => { const c = makeCard(sp, mixEl, false); c.rebuild(); setStar(c); c.el.querySelector('.info').dataset.mixlabel = MIX_LABEL[sp.mix] || ''; c.draw(1); c.el.classList.add('in'); mixCards.push(c); });
+  $('mixBar').hidden = true; mixEl.classList.remove('busy');
+}
+function openFavs(){ favWrap.hidden = false; $('favOpen').setAttribute('aria-expanded', 'true'); renderFavs(); renderMix();
+  favWrap.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); }
+function closeFavs(){ favWrap.hidden = true; $('favOpen').setAttribute('aria-expanded', 'false'); mixCards.forEach(c => animating.delete(c)); }
+$('favOpen').onclick = () => favWrap.hidden ? openFavs() : closeFavs();
+$('favClose').onclick = closeFavs;
+$('mixMore').onclick = renderMix;
 
 nameEl.value = 'Ana Martínez'; baseName = nameEl.value; renderVari();
 newSlots(); renderFavs();
