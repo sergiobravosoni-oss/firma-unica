@@ -725,7 +725,7 @@ const LOWER = {
   s:[[0,.12],[.25,.55],[.38,.95],[.42,.7],[.56,.4],[.5,.1],[.3,.02],[.2,.12],[.42,.1],[.75,.22]],
   t:[[0,.15],[.3,.8],[.45,1.7],[.38,.8],[.35,.15],[.5,.02],[.75,.25]],
   u:[[0,.15],[.1,.6],[.15,.95],[.12,.3],[.25,.02],[.45,.3],[.55,.95],[.52,.25],[.62,.02],[.85,.2]],
-  v:[[0,.15],[.12,.6],[.2,.95],[.3,.4],[.4,.02],[.55,.6],[.62,.95],[.75,.9],[.9,.92]],
+  v:[[0,.15],[.1,.55],[.18,.92],[.25,.55],[.33,.12],[.37,0],[.45,.35],[.53,.72],[.6,.95],[.53,.9],[.57,.74],[.72,.7],[.9,.74]],   // (2026-12-08) gancho de salida a media altura
   w:[[0,0.1],[0.05,0.5],[0.09,0.88],[0.11,0.97],[0.12,0.7],[0.15,0.3],[0.21,0.04],[0.29,0],[0.36,0.12],[0.41,0.45],[0.44,0.82],[0.45,0.92],[0.47,0.6],[0.51,0.22],[0.58,0.02],[0.66,0],[0.73,0.14],[0.78,0.5],[0.81,0.85],[0.82,0.97],[0.86,0.88],[0.94,0.84],[1.04,0.88]],   // (2026-12-07c) cursiva de arcos redondos (Palmer/Spencer): arriba redondo, abajo angosto; antes se leía "u"
   x:[[0,.15],[.25,.85],[.35,.95],[.45,.5],[.55,.02],[.8,.2]],
   y:[[0,.15],[.1,.6],[.15,.95],[.12,.3],[.25,.02],[.45,.3],[.55,.95],[.5,0],[.42,-.8],[.25,-1.15],[.05,-.9],[.25,-.35],[.55,-.05],[.85,.25]],
@@ -796,9 +796,11 @@ for (const k in UPPER_CAL){ (UPPER_ALT[k] = UPPER_ALT[k] || []).push(UPPER_CAL[k
 // (2026-12-07c) Sergio: m, n, ñ, w y M, N, W "se ven como de niño": una sola forma cuidada (base) y sin las de Allure, cuyos
 // arcos puntiagudos se leían como u ("Mauuel")
 ['M', 'N', 'W', 'I', 'G'].forEach(k => { delete UPPER_ALT[k]; });
+UPPER_ALT.M = [{ t:'cursiva', p:[[0,.04],[.05,.42],[.11,.8],[.19,.98],[.27,.9],[.3,.58],[.29,.04],[.33,.34],[.4,.66],[.49,.86],[.58,.86],[.63,.6],[.63,.3],[.62,.04],[.67,.32],[.74,.56],[.83,.7],[.91,.64],[.94,.42],[.94,.16],[.99,.03],[1.08,.12]] }];   // (2026-12-08) arcos redondos
+UPPER_ALT.A.push({ t:'lazo', p:[[-.02,.02],[.18,.45],[.4,.97],[.49,.92],[.58,.5],[.68,.06],[.6,.2],[.42,.33],[.22,.32],[.3,.41],[.56,.44],[.95,.3]] });   // (2026-12-08) A de lazo
 
 const ALLO_W = { monograma:{ lazo:1.5, cursiva:2, imprenta:.3, caligrafica:2.5 }, clasica:{ lazo:1, cursiva:2, imprenta:.8, caligrafica:1.5 }, elegante:{ lazo:2, cursiva:2, imprenta:.3, caligrafica:2 }, ejecutiva:{ lazo:1, cursiva:2, imprenta:1.5, caligrafica:.4 }, artistica:{ lazo:3, cursiva:1.5, imprenta:.3, caligrafica:2.5 },
-  vertical:{ lazo:1, cursiva:2, imprenta:1, caligrafica:.3 }, rapida:{ lazo:.5, cursiva:1.5, imprenta:2.5, caligrafica:.2 }, creativa:{ lazo:2.5, cursiva:1.5, imprenta:1, caligrafica:1.5 } };
+  vertical:{ lazo:1, cursiva:4, imprenta:1, caligrafica:.3 }, rapida:{ lazo:.5, cursiva:1.5, imprenta:2.5, caligrafica:.2 }, creativa:{ lazo:2.5, cursiva:1.5, imprenta:1, caligrafica:1.5 } };
 const BAR_CAPS = 'TFHAEJ';   // mayúsculas cuya barra se puede convertir en un gran trazo
 const LIFT_CAPS = 'PVW';       // tras estas mayúsculas la pluma se levanta (si no, parecen otra letra)
 
@@ -946,8 +948,8 @@ function layoutWord(ws, r, P, F, C){
     let fi = 0; { let v = P.rv() * wts.reduce((a, b) => a + b, 0); for (fi = 0; fi < forms.length - 1; fi++) if ((v -= wts[fi]) <= 0) break; }
     if (typeof window !== 'undefined' && window.__ALLO != null) fi = Math.min(window.__ALLO, forms.length - 1);
     const form = forms[fi], G = form.p;
-    const cs = rr(r, P.cap) * sc, cw = cs * rr(r, P.capW) * (form.t === 'caligrafica' ? .72 : 'MNWH'.includes(U) ? 1.3 : 1);   // las caligráficas ya son anchas
-    const dy0 = opt.dy || 0, g0 = G.map(([gx, gy]) => [x + gx*cw, gy*cs + dy0]);
+    const cs = rr(r, P.cap) * sc, cw = cs * rr(r, P.capW) * (form.t === 'caligrafica' ? .72 : 'MNWH'.includes(U) ? 1.3*(1 + Math.max(0, (P.slant || 0) - .28)*1.15) : 1);   // las caligráficas ya son anchas
+    const dy0 = opt.dy || 0, csh = 'MNWAHUVYK'.includes(U) ? Math.max(0, (P.slant || 0) - .3)*.85 : 0, g0 = G.map(([gx, gy]) => [x + gx*cw - gy*cs*csh, gy*cs + dy0]);
     // astas de mano: un segmento largo nunca es recto (la auditoría vio "diagonales de regla"); se arquea 3–7 % de su largo,
     // con el mismo sentido en toda la letra para que se lea como un solo gesto
     const bs = (P.ro() < .5 ? -1 : 1), g = [g0[0]];
@@ -964,7 +966,7 @@ function layoutWord(ws, r, P, F, C){
         // letras que arrancan arriba (V, W, U, Y…): el remate entra casi horizontal por arriba; si subiera desde abajo se leería como el asta de una N
         g.unshift([sx, sy], [(sx + f[0])/2 + bow*.4, (sy + f[1])/2 - bow]); }
       // mayúscula adornada (complejidad alta): la pluma entra con un óvalo amplio por debajo antes de subir
-      if (sc >= .9 && chance(ro, opt.mono ? Math.min(.2, .08 + C.capLoop) : C.capLoop*.5 + (P.plan === 'inicial' && C.lvl >= 2 ? .12 : 0) + (P.plan === 'expresiva' ? .08 : 0))){   // el monograma es ornamental: lazo de entrada frecuente
+      if (sc >= .9 && chance(ro, opt.mono ? .04 : C.capLoop*.5 + (P.plan === 'inicial' && C.lvl >= 2 ? .12 : 0) + (P.plan === 'expresiva' ? .08 : 0))){   // el monograma es ornamental: lazo de entrada frecuente
         // lazo de entrada: la pluma da una vuelta y llega al arranque de la letra con su misma dirección (sin pico)
         const f = g[0], dl = Math.hypot(g[1][0]-f[0], g[1][1]-f[1]) || 1, ux = (g[1][0]-f[0])/dl, uy = (g[1][1]-f[1])/dl;
         // (2026-12-07, Sergio: "tumorcito") antes era un circulito cerrado de 0.05–0.1 de la mayúscula: se veía como un grano.
@@ -998,7 +1000,7 @@ function layoutWord(ws, r, P, F, C){
   const vw1 = TAU/rf(r, 4, 7), vw2 = TAU/rf(r, 2.2, 3.2), vp1 = rf(r, 0, TAU), vp2 = rf(r, 0, TAU), vp3 = rf(r, 0, TAU);
   const lowOf = ({ c, mark }) => {
     const HF = P.lowF && LOWER_F[P.lowF] && LOWER_F[P.lowF][c], G = HF ? HF.p : LOWER[c]; if (!G) return;
-    const k = Math.max(.55, Math.pow(P.decay, li++));            // en firmas rápidas cada letra sale un poco más chica
+    const k = Math.max(.7, Math.pow(P.decay, li++));            // en firmas rápidas cada letra sale un poco más chica
     const hj = (1 + .042*Math.sin(li*vw1 + vp1) + .016*Math.sin(li*vw2 + vp2) + rf(r, -.01, .01)) * k, sx = P.wid * (1 + .045*Math.sin(li*vw1*.8 + vp3) + rf(r, -.012, .012)) * (.75 + .25*k);
     const dK = HF ? Math.min(P.descK, 1.15) : P.descK;   // las colas de Allure ya son largas: no estirarlas más (cruzarían la rúbrica)
     const aK = HF ? Math.min(P.ascK, 1.3) : P.ascK;   // un lazo de asta estirado ×2 se vuelve una aguja recta ("raya que sale de la nada")
@@ -1084,7 +1086,7 @@ function layoutWord(ws, r, P, F, C){
           addPts([[x2 - R*.2, R*.35], [x2 + R*.6, R*1.4], [x2 - R*.1, R*1.7], [x2 - R*.4, R*.9], [x2 + R*1.1, R*.2]]);
           x = x2 + R*.9; sc = rf(r, .82, .95); }
       }
-      const inf = capOf(c.c, sc, { mono:true, dy, plain: i > 0 && lay === 'entrelazado' && chance(r, .4) });
+      const inf = capOf(c.c, sc, { mono:true, dy, plain: i > 0 && chance(r, lay === 'entrelazado' ? .8 : .5) });
       if (c.mark) markExtra(c.mark, inf.x0 + inf.cw*.25, inf.cw*.6, inf.cs*1.02 + dy);
     });
     return { segs: segs.filter(s => s.length >= 2), extras, width: x, caps, lx0: null };
@@ -1618,8 +1620,8 @@ function build(spec, tokens, cplx){
       const x0w = x; let first = true;
       for (const c of [...w].map(ch => MAP_EXTRA[ch] || ch).join('')){   // Ø→O, Æ→AE, ß→ss (la fuente no las trae)
         const own = HF.g[c], gl = own || HF.g[plain(c)] || HF.g[plain(c).toLowerCase()]; if (!gl) continue;
-        const sc = 1 + rf(r, -.035, .035), dy = rf(r, -.025, .025) * P.xh, gx0 = x;
-        const subs = gl[1].map(sp => sp.map(([gx, gy]) => [gx0 + gx*k*sc, gy*ky*sc + dy])).filter(sp => sp.length >= 2)
+        const sc = 1 + rf(r, -.06, .06), sxk = rf(r, .84, 1), dy = rf(r, -.045, .045) * P.xh, gx0 = x;
+        const subs = gl[1].map(sp => sp.map(([gx, gy]) => [gx0 + gx*k*sc*sxk, gy*ky*sc + dy])).filter(sp => sp.length >= 2)
           .map(sp => { let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity; for (const q of sp){ a0 = Math.min(a0, q[0]); a1 = Math.max(a1, q[0]); b0 = Math.min(b0, q[1]); b1 = Math.max(b1, q[1]); }
             // (Fase A, auditoría) el punto de la fuente es un circulito cerrado → punto con leve arrastre (no "tumorcito")
             if (sp.length > 3 && Math.max(a1 - a0, b1 - b0) < P.xh*.25){ const c0 = [(a0 + a1)/2, (b0 + b1)/2]; return [c0, [c0[0] + P.xh*.06, c0[1] - P.xh*.035]]; }
@@ -1655,7 +1657,7 @@ function build(spec, tokens, cplx){
       lines.push({ x0: x0w, x1: x, lx0: x0w, lx1: x, base: 0 });
       x += (HF.g[' '] ? HF.g[' '][0] : HF.xh)*k*rf(r, .75, 1.15);
     });
-    for (const s of raw){ const sm = s.length > 2 ? spline(s, 6) : s; strokes.push({ c: s.length > 2 ? handWobble(sm, r, P.xh*.012) : sm, name: true }); lastMain = strokes.length - 1; }
+    for (const s of raw){ const sm = s.length > 2 ? spline(s, 6) : s; strokes.push({ c: s.length > 2 ? handWobble(sm, r, P.xh*.024) : sm, name: true }); lastMain = strokes.length - 1; }
     for (const m of marks) strokes.push({ c: m, accent: true });
     if (lastMain < 0) return null;
     // el trazo que termina más a la derecha es el "último" (de ahí nacen las rúbricas que continúan la tinta)
@@ -1924,13 +1926,13 @@ function quality(g){
         const ax = sg[1][0]-sg[0][0], ay = sg[1][1]-sg[0][1], bx = o[1][0]-o[0][0], by = o[1][1]-o[0][1];
         if (!(o[2] === sg[2] && j - i < loopSegs) && Math.abs(ax*bx + ay*by)/((Math.hypot(ax, ay)*Math.hypot(bx, by)) || 1) > .906) shallow++; } } });
   const nLet = Math.max(3, (g.form && g.form.words ? g.form.words.reduce((a, w) => a + (w.chars ? w.chars.length : (w.length || 1)), 0) : 6));
-  parts.cross = Math.max(0, cross - (6 + nLet*.9))*1.2 + shallow*2.2;   // los lazos de las letras cruzan; lo de más es caos
+  parts.cross = g.mode === 'monograma' ? Math.max(0, cross - 4)*3 + shallow*3 : Math.max(0, cross - (6 + nLet*.9))*1.2 + shallow*2.2;   // los lazos de las letras cruzan; lo de más es caos
   // 5c. nudos (auditoría 2026-12-07): 3 o más cruces en un círculo de 0.35 alturas x = tres trazos pasando por el mismo punto
   const kR = .35*(m.U || 1)*g.fit.s, kR2 = kR*kR, usedK = new Uint8Array(ipts.length); let knots = 0;
   for (let i = 0; i < ipts.length; i++){ if (usedK[i]) continue; const nb = [i];
     for (let j = 0; j < ipts.length; j++) if (j !== i && !usedK[j]){ const dx = ipts[j][0] - ipts[i][0], dy = ipts[j][1] - ipts[i][1]; if (dx*dx + dy*dy < kR2) nb.push(j); }
     if (nb.length >= 3){ knots++; nb.forEach(j => { usedK[j] = 1; }); if (typeof window !== 'undefined' && window.__KN) window.__KN.push(ipts[i]); } }
-  parts.knot = knots*(m.capsOnly ? 6 : 4);
+  parts.knot = knots*(g.mode === 'monograma' ? 10 : m.capsOnly ? 6 : 4);
   parts.tumor = tumor*5; if (typeof window !== 'undefined' && window.__TU) window.__TU.push(...tumorAt);
   { const cell = Upx/4, M2 = new Map();
     for (const st of g.strokes){ const P = st.pts; for (let j = 1; j < P.length; j++){ const d = Math.hypot(P[j][0]-P[j-1][0], P[j][1]-P[j-1][1]), k = ((P[j][0]/cell)|0) + ',' + ((P[j][1]/cell)|0); M2.set(k, (M2.get(k) || 0) + d); } }
@@ -2701,6 +2703,7 @@ function newSlots(){
   const order = []; while (order.length < SLOT_COUNT) order.push(...[...pool].sort(() => Math.random() - .5));
   // monograma: el arquetipo más débil y el menos frecuente en firmas reales (<1 %): a lo más una casilla en "Todas"
   if (fams.length > 1) for (const lim of ['monograma', 'legible']){ let seen = 0; for (let i = 0; i < order.length; i++) if (order[i] === lim && seen++) order[i] = pick(Math.random, ['clasica', 'elegante', 'ejecutiva']); }   // (Fase 1) Legible parece tipografía: también una sola
+  if (fams.length > 1 && Math.random() < .35) for (let i = 0; i < order.length; i++) if (order[i] === 'legible') order[i] = pick(Math.random, ['clasica', 'elegante', 'artistica']);
   // (Fase D) 4 de las 12 casillas son CREATIVAS (plan expresivo); las otras 8 siguen el gusto medido. Posiciones al azar.
   const slots = order.slice(0, SLOT_COUNT), okExpr = i => !FAMILIES[slots[i]].mono && !FAMILIES[slots[i]].text && !FAMILIES[slots[i]].hershey;
   const exprIdx = new Set(slots.map((_, i) => i).filter(okExpr).sort(() => Math.random() - .5).slice(0, EXPR_SLOTS - 1 + ((Math.random()*3)|0)));
