@@ -461,6 +461,18 @@ h1{font-size:clamp(23px,2.3vw,31px);margin:0 0 2px}
 .grid.busy .card:not(.skel) .sheet::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 35%,color-mix(in srgb,var(--blue) 16%,transparent) 50%,transparent 65%);transform:translateX(-100%);animation:sheen 1.1s ease-in-out infinite;will-change:transform}
 @media (max-width:640px){.opts{padding:12px 14px}.chk input,.chk input[type=checkbox]{width:48px;height:28px}.chk input::before{width:22px;height:22px}.chk input:checked::before{transform:translateX(20px)}#cplx{width:min(170px,46vw)}}
 @media (prefers-reduced-motion:reduce){.sks path{animation:none;stroke-dashoffset:0}.sks svg,.card.skel::after{animation:none}}
+
+/* ===== ronda 4 (auditoría) ===== */
+html{scroll-padding-top:84px}
+@keyframes cardin{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.grid .card.in{animation-fill-mode:backwards}
+.sks path{animation:none;stroke-dashoffset:0}
+.sks svg{animation:skpulse 1.1s ease-in-out infinite alternate}
+#cplx:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px color-mix(in srgb,var(--blue) 40%,transparent)}
+.info-sec{content-visibility:auto;contain-intrinsic-size:auto 900px}
+.grid.busy .card:not(.skel) .sheet,#vars.busy .card .sheet{overflow:hidden}
+#vars.busy .card:not(.skel){opacity:.6}
+@media (max-width:640px){.sw button{width:40px;height:40px}#bgs .chip,.vchip{min-height:40px}#cplx{height:40px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grid .card.in,.sty,.vchip,.panelx{animation:none!important;filter:none!important}}
 </style>
 </head>
@@ -2314,11 +2326,16 @@ const nameEl = $('name'), gridEl = $('grid'), favsEl = $('favs'), favWrap = $('f
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const state = { wmm:50, dpi:300, one:false, family:'todas', ink:INKS[0], bg:'blanco', mul:1, cplx:2, anim:!reduced, slots:[], cards:[] };
 let favs = [], favCards = [];
-try { favs = JSON.parse(localStorage.getItem('firmas-fav') || '[]').filter(f => f && FAMILIES[f.family] && Number.isFinite(f.seed) && typeof f.name === 'string'); } catch(e){ favs = []; }
+try { favs = JSON.parse(localStorage.getItem('firmas-fav') || '[]'); if (!Array.isArray(favs)) favs = [];
+  favs = favs.filter(f => f && typeof f === 'object' && Object.hasOwn(FAMILIES, f.family) && Number.isFinite(f.seed) && typeof f.name === 'string'
+    && (!f.drawn || (f.drawn && Array.isArray(f.drawn.s)))).slice(0, 60);
+  favs.forEach(f => { f.name = f.name.slice(0, 40); if (f.cplx != null) f.cplx = clamp(Math.round(+f.cplx) || 0, 0, 4);
+    if (f.adj && typeof f.adj === 'object'){ const a = f.adj; a.slant = clamp(+a.slant || 0, -30, 30); a.cap = clamp(+a.cap || 1, .7, 1.4); a.scrib = clamp(+a.scrib || 1, .5, 1.6);
+      if (!['0.3', '0.5', '0.7'].includes(a.pen)) a.pen = '0.5'; } else delete f.adj; }); } catch(e){ favs = []; }
 
 // (2026-12-07) "SBravo" → "S Bravo" (inicial pegada al apellido) y "María-José" → "María José" (cada parte es una palabra: sus
 // iniciales cuentan y el guion ya no funde las palabras). "McDonald", "DiCaprio" y "O'Brien" no se tocan.
-const tokensOf = s => String(s).trim().replace(/(^|\s)(\p{Lu})(?=\p{Lu}\p{Ll})/gu, '$1$2 ').split(/[\s\-‐‑–—]+/).filter(t => parseChars(t).length);
+const tokensOf = s => String(s ?? '').slice(0, 40).trim().replace(/(^|\s)(\p{Lu})(?=\p{Lu}\p{Ll})/gu, '$1$2 ').split(/[\s\-‐‑–—]+/).filter(t => parseChars(t).length);
 const opts = progress => ({ color: state.ink, bg: state.bg, mul: state.mul, progress });
 // grosor de pluma elegido (siempre uniforme): 0.3 / 0.5 / 0.7 mm sobre una firma de ~5 cm
 const PEN_MM = { '0.3': .65, '0.5': 1, '0.7': 1.4 };
@@ -2348,7 +2365,7 @@ function nameVariants(v){
     out.push(capW(first) + capW(last), first[0].toUpperCase() + capW(last), noAcc(first[0]).toUpperCase() + ab, capW(first) + last[0].toUpperCase(), capW(last));
     if (t.length > 2) out.push(t.map(w => w[0].toUpperCase()).join(''));
   } else if (first.length > 2) out.push(first[0].toUpperCase(), first.slice(0, 3), capW(first) + '.');
-  return [...new Set(out)].filter(x => x && x !== v.trim());
+  return [...new Set(out)].filter(x => x && x !== v.trim() && /^[\p{L}.' -]+$/u.test(x));
 }
 let baseName = nameEl.value;
 function renderVari(){
@@ -2363,7 +2380,8 @@ nameEl.addEventListener('input', () => { baseName = nameEl.value; renderVari(); 
 renderVari();
 INKS.forEach(c => { const b = document.createElement('button'); b.style.background = c; b.dataset.ink = c; b.setAttribute('aria-label', 'Tinta ' + c);
   if (c === state.ink) b.className = 'on'; b.onclick = () => setInk(c); $('inks').appendChild(b); });
-function setInk(c){ state.ink = c; [...$('inks').children].forEach(x => x.classList.toggle('on', x.dataset.ink === c)); repaintAll(); }
+function setInk(c){ if (c === LIGHT_INK && !(BGS[state.bg] || {}).dark){ state.bg = 'noche'; [...$('bgs').children].forEach(x => x.classList.toggle('on', x.dataset.bg === 'noche')); }
+  state.ink = c; [...$('inks').children].forEach(x => x.classList.toggle('on', x.dataset.ink === c)); repaintAll(); }
 Object.entries(BGS).forEach(([k, v]) => { const b = document.createElement('button'); b.className = 'chip' + (k === state.bg ? ' on' : ''); b.textContent = v.label;
   b.dataset.bg = k; b.setAttribute('aria-label', 'Fondo ' + v.label); if (v.fill){ b.style.background = v.fill; b.style.color = v.dark ? '#f4f4f4' : '#14161c'; }
   b.onclick = () => { const wasDark = BGS[state.bg].dark; state.bg = k; [...$('bgs').children].forEach(x => x.classList.toggle('on', x === b));
@@ -2418,7 +2436,7 @@ function makeCard(spec, holder, isFav){
         <button class="qb" data-a="re" title="Otra versión de este estilo" aria-label="Otra versión">${I('re')}</button>
         <button class="qb" data-a="fav" title="${isFav ? 'Quitar de favoritas' : 'Guardar en favoritas'}" aria-label="${isFav ? 'Quitar de favoritas' : 'Guardar'}">${I(isFav ? 'x' : 'star')}</button>
       </div></div>
-    <div class="sheet" title="Toca para editarla" tabindex="0" role="button" aria-label="Editar esta firma">
+    <div class="sheet" title="Toca para editarla">
       <canvas width="${W}" height="${H}" role="img" aria-label="Firma generada"></canvas>
       <button class="mail" data-a="mail" title="Así se vería al pie de un correo (toca para ver más contextos)"><span class="mailthumb"></span><span>En un correo</span></button>
     </div>
@@ -2435,7 +2453,8 @@ function makeCard(spec, holder, isFav){
     draw: p => paint(cv, card.geom, { ...opts(p), pen: penOf(card.spec) }) };
   card.rebuild = () => {
     const hit = !isFav && !card.isNear && GCACHE.get(card.spec), tk0 = card.tokens();
-    card.geom = hit && hit.k === gKey(tk0, state.one) && card.cplx() === state.cplx ? hit.g : build(isFav || card.isNear ? card.spec : { ...card.spec, one: state.one }, tk0, card.cplx());
+    const ng = card.isNear && NEARG.get(card.spec); if (ng) NEARG.delete(card.spec);
+    card.geom = hit && hit.k === gKey(tk0, state.one) && card.cplx() === state.cplx ? hit.g : ng ? ng : build(isFav || card.isNear ? card.spec : { ...card.spec, one: state.one }, tk0, card.cplx());
     const fam = card.spec.drawn ? 'Tu firma · ' + DRAWN_V[card.spec.drawn.v] : FAMILIES[card.spec.family].label, ml = card.geom ? MODE_LABEL[card.geom.mode] : '';
     const lf = card.geom && card.geom.meta && card.geom.meta.lifts, oneTag = card.geom && !FAMILIES[card.spec.family].text && (isFav || card.isNear ? card.spec.one : state.one) && lf ? (lf === 1 ? '1 trazo' : lf + ' trazos') : '';
     const extra = card.geom ? [ml, ...card.geom.used.map(k => FL_LABEL[k]), oneTag].filter(Boolean).join(' · ') : '';
@@ -2449,7 +2468,6 @@ function makeCard(spec, holder, isFav){
     el.querySelector('[data-a=mail]').hidden = !mt.innerHTML;
   };
   el.querySelector('.sheet').onclick = e => { if (!e.target.closest('button')) openAdjust(card); };
-  el.querySelector('.sheet').onkeydown = e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openAdjust(card); } };   // tocar la hoja: se vuelve a escribir
   el.querySelector('[data-a=mail]').onclick = () => { openAdjust(card); setCtx('correo'); $('ctxView').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); };
   el.querySelector('[data-a=re]').onclick = () => {
     // otra variante del mismo estilo: la mejor de 5 candidatas
@@ -2483,7 +2501,7 @@ function fileName(card, ext){ const n = (card.isFav || card.isNear ? card.spec.n
    Tamaño REAL: la firma (recortada a su tinta) mide state.wmm mm de ancho; la pluma mide 0.3/0.5/0.7 mm de verdad.
    SVG: curvas Bézier cúbicas ajustadas (Douglas-Peucker + Catmull-Rom), unidades en mm. PNG: 300/600 dpi con el dato de
    resolución escrito en el archivo (chunk pHYs), fondo transparente. */
-const PEN_REAL = { '0.3': .3, '0.5': .5, '0.7': .7 };
+const PEN_REAL = { '0.3': .3, '0.5': .5, '0.7': .7 }; const penReal = spec => PEN_REAL[spec && spec.adj && spec.adj.pen] || .5;
 function inkBox(g){ let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const st of g.strokes) for (const q of st.pts){ if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; }
   return { x0, y0, x1, y1, w: Math.max(1, x1 - x0), h: Math.max(1, y1 - y0) }; }
@@ -2501,7 +2519,7 @@ function bezPath(pts, f){ const p = rdp(pts, .18), n = p.length, F = v => (v*f).
   return d; }
 // la firma como grupo SVG en mm, con su esquina superior izquierda de tinta en (0,0): sirve para exportar y para los contextos
 function sigGroup(g, spec, color, wmm){
-  const bx = inkBox(g), pmm = PEN_REAL[(spec.adj && spec.adj.pen) || '0.5'], f = wmm / bx.w;   // f: mm por px
+  const bx = inkBox(g), pmm = penReal(spec), f = wmm / bx.w;   // f: mm por px
   let s = `<g transform="translate(${(-bx.x0*f).toFixed(3)} ${(-bx.y0*f).toFixed(3)})" fill="none" stroke="${color}" stroke-width="${pmm}" stroke-linecap="round" stroke-linejoin="round">`;
   for (const st of g.strokes){ const d = bezPath(st.pts, f); if (d) s += `<path d="${d}"/>`; }
   return { svg: s + '</g>', w: wmm, h: bx.h*f, pen: pmm }; }
@@ -2558,7 +2576,7 @@ async function withDPI(blob, dpi){   // inserta pHYs (pixeles por metro) justo d
   dv.setUint32(0, 9); ch.set([112, 72, 89, 115], 4); dv.setUint32(8, ppm); dv.setUint32(12, ppm); ch[16] = 1; dv.setUint32(17, crc32(ch.subarray(4, 17)));
   const at = 8 + 25; return new Blob([u.subarray(0, at), ch, u.subarray(at)], { type: 'image/png' }); }
 async function realPNG(g, spec, color, wmm, dpi){
-  const bx = inkBox(g), pmm = PEN_REAL[(spec.adj && spec.adj.pen) || '0.5'], pxmm = dpi / 25.4, f = wmm / bx.w * pxmm, m = pmm*2*pxmm;
+  const bx = inkBox(g), pmm = penReal(spec), pxmm = dpi / 25.4, f = wmm / bx.w * pxmm, m = pmm*2*pxmm;
   const cv = document.createElement('canvas'); cv.width = Math.round(wmm*pxmm + 2*m); cv.height = Math.round(bx.h*f + 2*m);
   const ctx = cv.getContext('2d'); ctx.translate(m - bx.x0*f, m - bx.y0*f); ctx.scale(f, f);
   ctx.strokeStyle = color; ctx.lineWidth = pmm*pxmm / f; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -2605,8 +2623,8 @@ const POOL = (() => {
       if (ok && ws && ws.length){
         const n = ws.length, parts = [];
         for (let w = 0; w < n; w++){ const idx = []; for (let i = w; i < jobs.length; i += n) idx.push(i); if (!idx.length) continue;
-          const id = ++seq; parts.push(new Promise(res => { pend.set(id, out => res({ idx, out }));
-            setTimeout(() => { const f = pend.get(id); if (f){ pend.delete(id); f(null); } }, 25000);
+          const id = ++seq; parts.push(new Promise(res => { const tm = setTimeout(() => { const f = pend.get(id); if (f){ pend.delete(id); f(null); } }, 25000);
+            pend.set(id, out => { clearTimeout(tm); res({ idx, out }); });
             ws[w].postMessage({ id, jobs: idx.map(i => jobs[i]) }); })); }
         const got = await Promise.all(parts), out = new Array(jobs.length), redo = [];
         for (const { idx, out: o } of got) idx.forEach((i, k) => { const g = o ? o[k] : 'ERR'; if (g === 'ERR'){ redo.push(i); } else out[i] = g; });
@@ -2759,7 +2777,7 @@ function slotRanker(fresh){
     // mano distinta); si alguna sale mejor según el puntaje, se queda esa
     mutants(best){ return [.05, .09].map(a => ({ ...best.sp, vPrev: [...(best.sp.vPrev || []), ...(best.sp.vAmt ? [[best.sp.vAmt, best.sp.vSeed]] : [])], vAmt: a, vSeed: randSeed() })); },
     extra(group){ const fam = group[0].family, F = FAMILIES[fam], out = [];
-      const ms = (F.mono || F.text || F.hershey ? [] : ['apellido', 'inicialApellido', 'completo', 'nombreGarabato', 'abreviada']).filter(m => (modeN[MODE_CLASS[m] || m] || 0) < modeCap), fs = Object.keys(F.fl || {}).filter(k => (flN[k] || 0) < 2 && (FL_AES[k] ?? 1) >= .8);
+      const ms = (F.mono || F.text || F.hershey ? [] : ['apellido', 'inicialApellido', 'completo', 'nombreGarabato', 'abreviada']).filter(m => (modeN[MODE_CLASS[m] || m] || 0) < modeCap), fs = Object.keys(F.fl || {}).filter(k => k !== 'espiral' && k !== 'ocho' && (flN[k] || 0) < 2 && (FL_AES[k] ?? 1) >= .8);
       for (let q = 0; q < 4; q++){ const sp = { seed: randSeed(), family: fam, ...(group.expr ? { plan: 'expresiva' } : {}) };
         if (ms.length) sp.mode = ms[(Math.random()*ms.length)|0]; if (fs.length) sp.forceFl = fs[(Math.random()*fs.length)|0]; out.push(sp); }
       return out; },
@@ -2788,8 +2806,9 @@ function rankSlots(fresh){
 /* Preferencias (mejora E): cada 👍/👎 suma o resta al estilo, al arquetipo y a la rúbrica principal de esa firma.
    Se guardan en este navegador y mueven el ranking (±6 puntos como máximo) y la mezcla de estilos en "Todas". */
 const PREF_KEY = 'firmas_pref_v1';
-let prefs = (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch (e){ return {}; } })();
-['fam', 'mode', 'fl'].forEach(k => { prefs[k] = prefs[k] || {}; });
+const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+let prefs = (() => { try { const p = JSON.parse(localStorage.getItem(PREF_KEY)); return isObj(p) ? p : {}; } catch (e){ return {}; } })();
+['fam', 'mode', 'fl', 'votes'].forEach(k => { if (!isObj(prefs[k])) prefs[k] = {}; });
 function savePrefs(){ try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e){} }
 function prefBonus(fam, mode, fl){ const t = x => Math.tanh((x || 0)/3); return 2*t(prefs.fam[fam]) + 2*t(prefs.mode[mode]) + 2*t(prefs.fl[fl]); }
 function vote(card, dv){
@@ -2805,25 +2824,32 @@ function setVote(card){ const v = (prefs.votes || {})[specKey(card.spec)] || 0;
    Se generan 20 candidatas y se quedan las 8 mejores, cuidando que no salgan dos con la misma rúbrica. */
 const varWrap = $('varWrap'), varsEl = $('vars'); let nearCards = [], nearBase = null;
 const NEAR_PLAN = [[.03,0],[.04,0],[.06,0],[.06,0],[.08,0],[.1,0],[.12,0],[.15,0],[.05,1],[.05,1],[.07,1],[.09,1]];
+const NEARG = new WeakMap(); let nearGen = 0;
 function showNear(base, geom){
   nearBase = { ...base, near: true, mode: base.mode || (geom && geom.mode) || undefined };
+  if (!nearCards.length){ varsEl.innerHTML = SKEL.repeat(9); }
+  varWrap.hidden = false;
   renderNear(true);
   varWrap.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
 }
-function renderNear(animate){
-  const tk = tokensOf(nearBase.name), cp = nearBase.cplx ?? 2, cand = [];
+async function renderNear(animate){
+  const gen = ++nearGen, base0 = nearBase, tk = tokensOf(base0.name), cp = base0.cplx ?? 2, cand = [], sps = [];
+  varsEl.classList.add('busy');
   for (let i = 0; i < 20; i++){ const [amt, newFl] = NEAR_PLAN[i % NEAR_PLAN.length];
     // variar SOBRE la variación ya elegida: el empujón nuevo se encadena encima de los anteriores
-    const prev = [...(nearBase.vPrev || []), ...(nearBase.vAmt ? [[nearBase.vAmt, nearBase.vSeed]] : [])];
-    const sp = { ...nearBase, vPrev: prev, vAmt: amt, vSeed: randSeed(), flSeed: newFl ? randSeed() : nearBase.flSeed };
-    let g = null; try { g = build(sp, tk, cp); } catch (e){}
-    if (g) cand.push({ sp, s: g.q.score, fl: g.used[0] || '' }); }
+    const prev = [...(base0.vPrev || []), ...(base0.vAmt ? [[base0.vAmt, base0.vSeed]] : [])];
+    sps.push({ ...base0, vPrev: prev, vAmt: amt, vSeed: randSeed(), flSeed: newFl ? randSeed() : base0.flSeed }); }
+  let gs = []; try { gs = await POOL.buildMany([base0, ...sps].map(sp => ({ spec: sp, tk, cplx: cp }))); } catch (e){ gs = []; }
+  if (gen !== nearGen) return;
+  varsEl.classList.remove('busy');
+  if (gs[0] && gs[0] !== 'ERR') NEARG.set(base0, gs[0]);
+  sps.forEach((sp, i) => { const g = gs[i + 1]; if (g && g !== 'ERR' && g.q){ NEARG.set(sp, g); cand.push({ sp, s: g.q.score, fl: g.used[0] || '' }); } });
   cand.sort((a, b) => b.s - a.s);
   const pick = [], flN = {};
   for (const c of cand){ if (pick.length >= 8) break; if ((flN[c.fl] || 0) >= 3) continue; flN[c.fl] = (flN[c.fl] || 0) + 1; pick.push(c); }
   for (const c of cand){ if (pick.length >= 8) break; if (!pick.includes(c)) pick.push(c); }
   nearCards.forEach(c => animating.delete(c)); varsEl.innerHTML = ''; nearCards = [];
-  const all = [{ sp: nearBase, orig: true }, ...pick];
+  const all = [{ sp: base0, orig: true }, ...pick];
   all.forEach(({ sp, orig }) => { const c = makeCard(sp, varsEl, false); if (orig) c.el.classList.add('orig');
     c.rebuild(); setStar(c); nearCards.push(c); if (animate && !orig){ c.draw(0); animateCard(c); } else c.draw(1); });
   varWrap.hidden = false;
@@ -2833,7 +2859,8 @@ $('varClose').onclick = () => { varWrap.hidden = true; nearCards.forEach(c => an
 
 /* Ajustes finos (mejora #10): editor de UNA firma. Los ajustes viajan en spec.adj (favoritas y descargas los respetan). */
 const adjWrap = $('adjWrap'), adjCv = $('adjCv'); let adjCard = null;
-function openAdjust(card){
+let adjSrc = null;
+function openAdjust(card){ adjSrc = card;
   const sp = { ...card.spec, name: card.tokens().join(' '), cplx: card.cplx(), one: card.isFav || card.isNear ? card.spec.one : state.one, near: true };
   sp.adj = { slant: 0, cap: 1, scrib: 1, rub: true, pen: '0.5', ...(card.spec.adj || {}) };
   adjCard = { spec: sp, isFav: false, isNear: true, cv: adjCv, tokens: () => tokensOf(sp.name), cplx: () => sp.cplx ?? 2, geom: null };
@@ -2875,7 +2902,7 @@ function strokeGuides(g){
 let prRaf = 0;
 function practicePaint(prog){
   const g = adjCard && adjCard.geom; if (!g) return;
-  const cv = adjCv, dpr = cv._dpr || 2, ctx = cv.getContext('2d'); paint(cv, null, opts(1));
+  const cv = adjCv, ctx = cv.getContext('2d'); paint(cv, null, opts(1)); const dpr = cv._k || 2;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   // guía gris completa, tinta encima hasta el progreso, flechas y números
   ctx.lineCap = ctx.lineJoin = 'round';
@@ -2899,7 +2926,7 @@ $('prPlay').onclick = () => { if (!adjCard || !adjCard.geom) return; cancelAnima
 
 /* Hoja para calcar: PDF vectorial A4 escrito a mano (sin librerías). 1 mm = 72/25.4 pt; origen abajo a la izquierda. */
 function practicePDF(g, spec, name){
-  const MM = 72/25.4, PW = 210, PH = 297, pmm = PEN_REAL[(spec.adj && spec.adj.pen) || '0.5'], bx = inkBox(g);
+  const MM = 72/25.4, PW = 210, PH = 297, pmm = penReal(spec), bx = inkBox(g);
   const sw = 72, f = sw / bx.w, sh = bx.h * f;   // firma de 7.2 cm en la hoja
   const pdfStr = t => '(' + t.replace(/[\\()]/g, m => '\\' + m).replace(/[^\x20-\x7e -ÿ]/g, '') + ')';
   let c = '';
@@ -2968,10 +2995,13 @@ $('aScrib').oninput = e => adjSet('scrib', +e.target.value);
 $('aRub').onchange = e => adjSet('rub', e.target.checked);
 document.querySelectorAll('#aPen .chip').forEach(b => b.onclick = () => adjSet('pen', b.dataset.p));
 $('adjReset').onclick = () => { if (!adjCard) return; adjCard.spec.adj = { slant: 0, cap: 1, scrib: 1, rub: true, pen: '0.5' }; syncAdjUI(); renderAdjust(true); };
-$('adjClose').onclick = () => { animating.delete(adjCard); adjWrap.hidden = true; adjCard = null; };
+$('adjClose').onclick = () => { const back = adjSrc && adjSrc.el && adjSrc.el.isConnected && adjSrc.el.querySelector('[data-a=adj]'); animating.delete(adjCard); adjWrap.hidden = true; adjCard = null; if (back) back.focus({ preventScroll: true }); };
+document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.defaultPrevented) return;
+  if (!adjWrap.hidden) $('adjClose').click(); else if (!varWrap.hidden) $('varClose').click(); else if (!$('favWrap').hidden){ $('favClose').click(); $('favOpen').focus(); } });
 $('adjPng').onclick = () => adjCard && downloadPNG(adjCard);
 $('adjSvg').onclick = () => adjCard && downloadSVG(adjCard);
 $('adjFav').onclick = () => { if (!adjCard) return; const sp = { ...adjCard.spec }; delete sp.near;
+  const js = JSON.stringify(sp); if (favs.some(f => JSON.stringify(f) === js)){ $('adjFav').textContent = '★ Ya está guardada'; setTimeout(() => $('adjFav').textContent = '☆ Guardar', 1400); return; }
   favs.unshift(sp); favs = favs.slice(0, 60); saveFavs(); renderFavs(); syncStars(); $('adjFav').textContent = '★ Guardada'; setTimeout(() => $('adjFav').textContent = '☆ Guardar', 1400); };
 
 /* Panel de dibujo: captura con Pointer Events (mouse, dedo, lápiz), sin desplazar la página mientras se firma */
@@ -3017,7 +3047,7 @@ function saveFavs(){ try { localStorage.setItem('firmas-fav', JSON.stringify(fav
 function renderFavs(){
   favCards.forEach(c => animating.delete(c));
   favsEl.innerHTML = ''; favCards = []; favUI();
-  favs.forEach(f => { const c = makeCard(f, favsEl, true); c.rebuild(); c.draw(1); favCards.push(c); });
+  favs.forEach(f => { try { const c = makeCard(f, favsEl, true); c.rebuild(); c.draw(1); favCards.push(c); } catch (e){ console.warn('favorita omitida', e); } });
 }
 
 nameEl.addEventListener('input', () => { clearTimeout(tmr); tmr = setTimeout(() => { if (!state.cands || !state.cands.length) newSlots(); else rankProgressive(); }, 260); });
