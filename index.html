@@ -624,6 +624,68 @@ header.site .logo svg{width:52px;height:24px;color:#2042c9}
 .faq .ans p{margin:0}
 .info-sec .legal-note{margin-top:28px}
 @media (max-width:860px){.faqs{grid-template-columns:1fr}.fcol+.fcol{border-top:0}}
+
+/* ===== UI ronda 8 (fase 2): portada con firma real y tarjetas limpias ===== */
+.studio.hero .wrap{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(28px,4vw,64px);align-items:center;padding-block:clamp(24px,3.4vw,48px) 8px}
+.hero-txt .trust{display:grid;grid-template-columns:repeat(2,max-content);gap:10px 26px;margin-top:20px}
+.studio.hero h1{font-size:clamp(32px,4vw,52px);line-height:1.04}
+.hero-demo{margin:0;position:relative;padding:8px 6px 14px}
+.hero-demo::before{content:'';position:absolute;inset:6% -2% -2% 10%;background:radial-gradient(60% 60% at 60% 50%,rgba(32,66,201,.14),transparent 70%);filter:blur(10px);z-index:0}
+.doc{position:relative;z-index:1;background:#fff;border:1px solid #e1e6f2;border-radius:18px;padding:22px 26px 20px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 30px 60px -36px rgba(20,30,80,.45);transform:rotate(-1.2deg)}
+.doc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.doc-t{display:block;width:38%;height:10px;border-radius:6px;background:#dfe4ef}
+.doc-pill{font-size:12px;font-weight:700;color:#1834a6;background:#eef2ff;border-radius:999px;padding:5px 10px}
+.doc-l{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.doc-l i{display:block;height:7px;border-radius:5px;background:#eef1f6}
+.doc-l i.s{width:62%}.doc-l i.m{width:80%}
+.doc-sig{position:relative;margin-top:6px}
+#heroCv{display:block;width:100%;aspect-ratio:2/1;height:auto}
+.doc-line{height:0;border-top:1.5px solid #b8bfcd;margin:-12% 4% 0}
+.doc-cap{display:flex;justify-content:space-between;margin:8px 4% 0;font-size:13px;color:#7a8194}
+.doc-cap span:first-child{color:#3d4357;font-weight:600;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:980px){.studio.hero .wrap{grid-template-columns:1fr}.hero-demo{display:none}}
+@media (max-width:760px){
+  .studio.hero .wrap{padding-block:18px 2px}
+  .studio.hero h1{font-size:clamp(27px,7.4vw,32px);margin-bottom:10px}
+  .studio.hero .lead{display:none}
+  .hero-txt .trust{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:12px calc(-1*max(16px,4vw)) 0;padding:0 max(16px,4vw) 2px;scrollbar-width:none;font-size:13px}
+  .hero-txt .trust::-webkit-scrollbar{display:none}
+  .hero-txt .trust li{flex:none;white-space:nowrap;background:#f5f7fc;border:1px solid #e6eaf3;border-radius:999px;padding:5px 11px 5px 7px}
+  .dock>.wrap{padding-top:12px}
+}
+/* encabezado de resultados */
+.reshead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.reshead h2{font-size:clamp(22px,2.2vw,28px);letter-spacing:-.02em;margin:0 0 4px}
+.reshead p{margin:0;color:var(--muted);font-size:14px}
+.more2{flex:none;font-weight:600;color:#1834a6;border-color:#c9d3f5;background:#fff;padding:9px 14px}
+.more2 svg{width:16px;height:16px}
+.more2:hover{background:#eef2ff}
+/* tarjetas limpias */
+.card .info{-webkit-line-clamp:1;line-clamp:1}
+.card .mail{display:none!important}
+.acts{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
+.act.ico{width:44px;padding:9px 0}
+.act.ico svg,.dl .chev{display:inline-block!important}
+.act.ico svg{width:18px;height:18px}
+.card .head{position:relative}
+@media (hover:hover){.card .quick{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding-left:18px}.card:is(:hover,:focus-within) .quick{background:linear-gradient(90deg,transparent,#fff 14px)}}
+@media (max-width:760px){.reshead{align-items:flex-start}.reshead .more2{order:-1;display:none}}
+.dl{position:relative;min-width:0}
+.dl>summary{list-style:none;width:100%;cursor:pointer}
+.dl>summary::-webkit-details-marker{display:none}
+.dl .chev{width:14px;height:14px;margin-left:-1px;transition:transform .2s}
+.dl[open] .chev{transform:rotate(180deg)}
+.dl[open]>summary{border-color:var(--blue);color:var(--blue-ink);background:var(--blue-soft)}
+.dlm{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:280px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 18px 40px -16px rgba(15,23,42,.35);z-index:20;display:flex;flex-direction:column}
+.dlm button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:9px 12px;border-radius:10px}
+.dlm button:hover{background:#f1f4fb}
+.dlm b{font-size:14px;color:var(--ink)}
+.dlm span{font-size:12.5px;color:var(--muted);font-weight:400}
+.dlm button[hidden]{display:none}
+@media (hover:hover){
+  .card:not(:hover):not(:focus-within) .qb:not(.on){opacity:0}
+  .qb{transition:opacity .18s,background .15s,color .15s}
+}
 </style>
 </head>
 <body>
@@ -647,9 +709,12 @@ header.site .logo svg{width:52px;height:24px;color:#2042c9}
 <main id="main">
 <section class="studio hero" aria-label="Inicio">
   <div class="wrap">
+   <div class="hero-txt">
     <h1>Crea tu firma con tu nombre, online y gratis</h1>
     <p class="lead">Escribe tu nombre y este generador de firmas te propone doce ideas de firma elegantes, de trazo fino y continuo. Toca una para editarla.</p>
     <ul class="trust"><li>Gratis y sin registro</li><li>Tu nombre no sale de tu navegador</li><li>Descarga en PNG y SVG</li><li>Doce ideas en segundos</li></ul>
+   </div>
+   <figure class="hero-demo" aria-hidden="true"><div class="doc"><div class="doc-top"><span class="doc-t"></span><span class="doc-pill">Dibujada con tu nombre</span></div><div class="doc-l"><i></i><i></i><i class="s"></i></div><div class="doc-l"><i></i><i class="m"></i></div><div class="doc-sig"><canvas id="heroCv" width="760" height="380"></canvas></div><div class="doc-line"></div><div class="doc-cap"><span id="heroName">Alexa Salinas</span><span>Firma</span></div></div></figure>
   </div>
 </section>
 <div class="dockbox" id="dockBox"><span id="generador" class="anchor" aria-hidden="true"></span>
@@ -743,7 +808,7 @@ header.site .logo svg{width:52px;height:24px;color:#2042c9}
     <div class="grid" id="vars"></div>
   </div>
 
-  <div class="sechead"><h2>Propuestas</h2><p>Tus 👍 enseñan al motor qué te gusta. ☆ guarda en favoritas.</p></div>
+  <div class="sechead reshead"><div><h2 id="resT">Ideas para tu firma</h2><p>Tus 👍 enseñan al motor qué te gusta. ☆ guarda en favoritas.</p></div><button class="ic more2" id="more2" type="button"><svg aria-hidden="true"><use href="#i-re"/></svg>Nuevas firmas</button></div>
   <div class="genbar" id="genBar" hidden role="progressbar" aria-label="Creando firmas"><span></span></div>
   <div class="grid" id="grid" aria-busy="true"><div class="card skel" aria-hidden="true"><div class="skh"><i class="d"></i><i class="l"></i><i class="b"></i><i class="b"></i><i class="b"></i></div><div class="sks"><svg viewBox="0 0 200 80"><path d="M14 58c10-30 22-44 30-40s-6 34-2 38 14-22 22-24 2 18 8 20 12-16 20-18 4 14 12 16 18-12 28-14 18 4 34-2"/></svg></div><div class="ska"><i></i><i></i><i></i><i></i></div></div><div class="card skel" aria-hidden="true"><div class="skh"><i class="d"></i><i class="l"></i><i class="b"></i><i class="b"></i><i class="b"></i></div><div class="sks"><svg viewBox="0 0 200 80"><path d="M14 58c10-30 22-44 30-40s-6 34-2 38 14-22 22-24 2 18 8 20 12-16 20-18 4 14 12 16 18-12 28-14 18 4 34-2"/></svg></div><div class="ska"><i></i><i></i><i></i><i></i></div></div><div class="card skel" aria-hidden="true"><div class="skh"><i class="d"></i><i class="l"></i><i class="b"></i><i class="b"></i><i class="b"></i></div><div class="sks"><svg viewBox="0 0 200 80"><path d="M14 58c10-30 22-44 30-40s-6 34-2 38 14-22 22-24 2 18 8 20 12-16 20-18 4 14 12 16 18-12 28-14 18 4 34-2"/></svg></div><div class="ska"><i></i><i></i><i></i><i></i></div></div><div class="card skel" aria-hidden="true"><div class="skh"><i class="d"></i><i class="l"></i><i class="b"></i><i class="b"></i><i class="b"></i></div><div class="sks"><svg viewBox="0 0 200 80"><path d="M14 58c10-30 22-44 30-40s-6 34-2 38 14-22 22-24 2 18 8 20 12-16 20-18 4 14 12 16 18-12 28-14 18 4 34-2"/></svg></div><div class="ska"><i></i><i></i><i></i><i></i></div></div><div class="card skel" aria-hidden="true"><div class="skh"><i class="d"></i><i class="l"></i><i class="b"></i><i class="b"></i><i class="b"></i></div><div class="sks"><svg viewBox="0 0 200 80"><path d="M14 58c10-30 22-44 30-40s-6 34-2 38 14-22 22-24 2 18 8 20 12-16 20-18 4 14 12 16 18-12 28-14 18 4 34-2"/></svg></div><div class="ska"><i></i><i></i><i></i><i></i></div></div><div class="card skel" aria-hidden="true"><div class="skh"><i class="d"></i><i class="l"></i><i class="b"></i><i class="b"></i><i class="b"></i></div><div class="sks"><svg viewBox="0 0 200 80"><path d="M14 58c10-30 22-44 30-40s-6 34-2 38 14-22 22-24 2 18 8 20 12-16 20-18 4 14 12 16 18-12 28-14 18 4 34-2"/></svg></div><div class="ska"><i></i><i></i><i></i><i></i></div></div><div class="card skel" aria-hidden="true"><div class="skh"><i class="d"></i><i class="l"></i><i class="b"></i><i class="b"></i><i class="b"></i></div><div class="sks"><svg viewBox="0 0 200 80"><path d="M14 58c10-30 22-44 30-40s-6 34-2 38 14-22 22-24 2 18 8 20 12-16 20-18 4 14 12 16 18-12 28-14 18 4 34-2"/></svg></div><div class="ska"><i></i><i></i><i></i><i></i></div></div><div class="card skel" aria-hidden="true"><div class="skh"><i class="d"></i><i class="l"></i><i class="b"></i><i class="b"></i><i class="b"></i></div><div class="sks"><svg viewBox="0 0 200 80"><path d="M14 58c10-30 22-44 30-40s-6 34-2 38 14-22 22-24 2 18 8 20 12-16 20-18 4 14 12 16 18-12 28-14 18 4 34-2"/></svg></div><div class="ska"><i></i><i></i><i></i><i></i></div></div><div class="card skel" aria-hidden="true"><div class="skh"><i class="d"></i><i class="l"></i><i class="b"></i><i class="b"></i><i class="b"></i></div><div class="sks"><svg viewBox="0 0 200 80"><path d="M14 58c10-30 22-44 30-40s-6 34-2 38 14-22 22-24 2 18 8 20 12-16 20-18 4 14 12 16 18-12 28-14 18 4 34-2"/></svg></div><div class="ska"><i></i><i></i><i></i><i></i></div></div><div class="card skel" aria-hidden="true"><div class="skh"><i class="d"></i><i class="l"></i><i class="b"></i><i class="b"></i><i class="b"></i></div><div class="sks"><svg viewBox="0 0 200 80"><path d="M14 58c10-30 22-44 30-40s-6 34-2 38 14-22 22-24 2 18 8 20 12-16 20-18 4 14 12 16 18-12 28-14 18 4 34-2"/></svg></div><div class="ska"><i></i><i></i><i></i><i></i></div></div><div class="card skel" aria-hidden="true"><div class="skh"><i class="d"></i><i class="l"></i><i class="b"></i><i class="b"></i><i class="b"></i></div><div class="sks"><svg viewBox="0 0 200 80"><path d="M14 58c10-30 22-44 30-40s-6 34-2 38 14-22 22-24 2 18 8 20 12-16 20-18 4 14 12 16 18-12 28-14 18 4 34-2"/></svg></div><div class="ska"><i></i><i></i><i></i><i></i></div></div><div class="card skel" aria-hidden="true"><div class="skh"><i class="d"></i><i class="l"></i><i class="b"></i><i class="b"></i><i class="b"></i></div><div class="sks"><svg viewBox="0 0 200 80"><path d="M14 58c10-30 22-44 30-40s-6 34-2 38 14-22 22-24 2 18 8 20 12-16 20-18 4 14 12 16 18-12 28-14 18 4 34-2"/></svg></div><div class="ska"><i></i><i></i><i></i><i></i></div></div></div>
 
@@ -3092,13 +3157,14 @@ function makeCard(spec, holder, isFav){
       </div></div>
     <div class="sheet" title="Toca para editarla">
       <canvas width="${W}" height="${H}" role="img" aria-label="Firma generada"></canvas>
-      <button class="mail" data-a="mail" title="Así se vería al pie de un correo (toca para ver más contextos)"><span class="mailthumb"></span><span>En un correo</span></button>
+      <button class="mail" data-a="mail" hidden title="Así se vería al pie de un correo (toca para ver más contextos)"><span class="mailthumb"></span><span>En un correo</span></button>
     </div>
     <div class="acts">
-      <button class="act" data-a="near" title="8 variaciones de esta misma firma">${I('near')}<span>Similares</span></button>
       <button class="act" data-a="adj" title="Inclinación, inicial, garabato, rúbrica, grosor, práctica y contexto">${I('edit')}<span>Editar</span></button>
-      <button class="act" data-a="png" title="PNG transparente a tamaño real (300/600 dpi)">${I('down')}PNG</button>
-      <button class="act" data-a="svg" title="SVG vectorial en mm">${I('down')}SVG</button>
+      <details class="dl"><summary class="act" title="Descargar en PNG o SVG">${I('down')}<span>Descargar</span><svg class="chev" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <div class="dlm"><button data-a="png" title="PNG transparente a tamaño real (300/600 dpi)"><b>PNG</b><span>Fondo transparente, para Word, PDF o correo</span></button>
+        <button data-a="svg" title="SVG vectorial en mm"><b>SVG</b><span>Vectorial a tamaño real, para imprimir</span></button></div></details>
+      <button class="act ico" data-a="near" title="Similares: 8 variaciones de esta firma" aria-label="Similares">${I('near')}</button>
     </div>`;
   const cv = el.querySelector('canvas');
   const card = { spec, el, cv, isFav, geom:null,
@@ -3113,13 +3179,13 @@ function makeCard(spec, holder, isFav){
     const lf = card.geom && card.geom.meta && card.geom.meta.lifts, oneTag = card.geom && !FAMILIES[card.spec.family].text && (isFav || card.isNear ? card.spec.one : state.one) && lf ? (lf === 1 ? '1 trazo' : lf + ' trazos') : '';
     const extra = card.geom ? [ml, ...card.geom.used.map(k => FL_LABEL[k]), oneTag].filter(Boolean).join(' · ') : '';
     const q = card.geom && card.geom.q, ez = q && q.ease != null ? (q.ease >= 80 ? 'fácil de repetir' : q.ease >= 55 ? 'repetible' : 'difícil de repetir') : '';
-    const tg = el.querySelector('.tag'); tg.innerHTML = `<b>${fam}</b>${extra ? ' · ' + extra : ''}${ez ? ' · <i>' + ez + '</i>' : ''}`;
-    if (el.querySelector('[data-a=up]')) setVote(card); tg.title = fam + (extra ? ' · ' + extra : '');
+    const tg = el.querySelector('.tag'); tg.innerHTML = `<b>${fam}</b>${ml ? ' · ' + ml : ''}`;
+    if (el.querySelector('[data-a=up]')) setVote(card); tg.title = fam + (extra ? ' · ' + extra : '') + (ez ? ' · ' + ez : '');
     cv.classList.toggle('checker', state.bg === 'none');
     // las firmas con tipografía web no se pueden llevar a SVG de forma fiel: sólo PNG
     el.querySelector('[data-a=svg]').hidden = !!FAMILIES[card.spec.family].text;
     const mt = el.querySelector('.mailthumb'); try { mt.innerHTML = card.geom && !card.geom.text ? contextSVG('correo', card.geom, card.spec, state.ink === LIGHT_INK ? '#111111' : state.ink, card.tokens().join(' ')) : ''; } catch (e){ mt.innerHTML = ''; }
-    el.querySelector('[data-a=mail]').hidden = !mt.innerHTML;
+    el.querySelector('[data-a=mail]').hidden = true;
   };
   el.querySelector('.sheet').onclick = e => { if (!e.target.closest('button')) openAdjust(card); };
   el.querySelector('[data-a=mail]').onclick = () => { openAdjust(card); setCtx('correo'); $('ctxView').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); };
@@ -3837,6 +3903,35 @@ $('fams').addEventListener('keydown', e => {
   m.addEventListener('click', e => { if (e.target.closest('a')) m.open = false; });
   document.addEventListener('click', e => { if (m.open && !m.contains(e.target)) m.open = false; });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.open){ m.open = false; m.querySelector('summary').focus(); } }); })();
+
+/* (UI ronda 8, fase 2) menú «Descargar» de las tarjetas: se cierra al elegir o al tocar fuera */
+document.addEventListener('click', e => { document.querySelectorAll('details.dl[open]').forEach(d => {
+  if (!d.contains(e.target) || e.target.closest('.dlm button')) d.open = false; }); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('details.dl[open]').forEach(d => d.open = false); });
+/* encabezado de resultados: «12 ideas para <nombre>» y un segundo botón «Nuevas firmas» */
+(() => { const t = $('resT'), b = $('more2'), n = $('name'); if (!t || !n) return;
+  const upd = () => { const v = n.value.trim(); t.textContent = v ? `Ideas para «${v}»` : 'Ideas para tu firma'; };
+  n.addEventListener('input', upd); upd(); if (b) b.onclick = () => $('more').click(); })();
+/* portada: una firma real de la tanda actual se dibuja sola sobre el documento; rota entre las mejores 4.
+   Se pausa fuera de la vista y con la pestaña oculta. Sin animación si el sistema pide menos movimiento. */
+(() => { const cv = $('heroCv'), fig = document.querySelector('.hero-demo'), nm = $('heroName'), grid = $('grid'); if (!cv || !fig || !grid) return;
+  let list = [], idx = 0, cur = null, t0 = 0, dur = 1, hold = 0, rid = 0, vis = true;
+  const ink = () => state.ink === LIGHT_INK ? '#1a2a6c' : state.ink;
+  const draw = p => { if (cur) paint(cv, cur.geom, { color: ink(), bg: 'none', mul: state.mul, progress: p, pen: penOf(cur.spec) }); };
+  const shown = () => vis && !document.hidden && getComputedStyle(fig).display !== 'none';
+  const frame = now => { rid = 0; if (!cur || !shown()) return;
+    if (!t0) t0 = now; const t = Math.min(1, (now - t0) / dur), p = t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2; draw(p);
+    if (t < 1) rid = requestAnimationFrame(frame); else hold = setTimeout(next, 4200); };
+  const start = () => { clearTimeout(hold); if (rid) cancelAnimationFrame(rid); rid = 0; if (!cur) return;
+    if (!state.anim || reduced){ draw(1); return; } t0 = 0; dur = clamp(cur.geom.total * .42, 1400, 2900); draw(0); if (shown()) rid = requestAnimationFrame(frame); };
+  const next = () => { if (!list.length) return; idx = (idx + 1) % list.length; cur = list[idx]; start(); };
+  const pick = () => { const ok = state.cards.filter(c => c.geom && !c.geom.text), words = ok.filter(c => ['completo', 'autografo', 'apellido', 'inicialApellido', 'nombreGarabato', 'abreviada'].includes(c.geom.mode)); list = (words.length >= 2 ? words : ok).sort((a, b) => (b.geom.q ? b.geom.q.score : 0) - (a.geom.q ? a.geom.q.score : 0)).slice(0, 4)
+      .map(c => ({ geom: c.geom, spec: c.spec })); idx = 0; cur = list[0] || null; if (nm) nm.textContent = nameEl.value.trim() || 'Tu nombre'; start(); };
+  new MutationObserver(() => { if (grid.getAttribute('aria-busy') === 'false') pick(); }).observe(grid, { attributes: true, attributeFilter: ['aria-busy'] });
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && cur && !rid) start(); }).observe(fig);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && cur && !rid) start(); });
+  addEventListener('resize', () => { if (cur && !rid) draw(1); });
+  if (grid.getAttribute('aria-busy') === 'false') pick(); })();
 </script>
 </body>
 </html>
