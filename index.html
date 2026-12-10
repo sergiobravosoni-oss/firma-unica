@@ -1572,7 +1572,7 @@ function buildDrawn(spec, cplx){
      rd  = seed ^ 0x2545f491  decisiones discretas (topología, remate, marcas). NO se empuja: "Similares" conserva la topología.
      rc  = seed ^ 0x9e3779b1  medidas continuas; "Similares" lo empuja (nearStream) para escribir la misma firma otra vez.
    ===================================================================== */
-const GESTO_V = 2;
+const GESTO_V = 3;   // v2 = primera versión publicada (6ae2f0d), se conserva para favoritas; v3 = autógrafo complejo
 // columnas abstractas de la rúbrica libre (sin letra): aguja alta, ese alargada, gancho, doble asta
 const LIBRE_COL = {
   aguja: [[.05, .05], [.35, .6], [.5, 1], [.56, .7], [.52, .2], [.5, -.02], [.62, .2], [.9, .38]],
@@ -1599,6 +1599,7 @@ const DRAMA_CAP = {
 // barras aparte (pluma levantada): la T y la F se leen por su barra; la X por su segunda diagonal
 const DRAMA_BAR = { T: [[[-.1, .9], [.4, 1.02], [1.05, .98]]], F: [[[-.1, .9], [.4, 1.02], [1.05, .98]], [[.2, .52], [.75, .56]]], X: [[[.9, 1], [.55, .55], [.25, .12], [.05, 0]]], H: [] };
 function gestOf(spec, tokens, cplx){
+  if ((spec.v | 0) >= 3) return gestOf3(spec, tokens, cplx);
   const F = FAMILIES[spec.family]; if (!F || F.mono || F.hershey || F.text || !tokens.length) return null;
   const C = CPLX[clamp(Math.round(Number.isFinite(cplx) ? cplx : 2), 0, 4)], AJ = spec.adj || {};
   const VL = [...(spec.vPrev || []), ...(spec.vAmt ? [[spec.vAmt, spec.vSeed]] : [])];
@@ -1767,6 +1768,148 @@ function gestOf(spec, tokens, cplx){
   geom.used = used; geom.mode = libre ? 'libre' : 'gesto'; geom.topo = topo; geom.form = { mode: geom.mode, words: [] };
   geom.meta = { lifts: hd.filter(s => !s.dot).length, U: 1, capH: libre ? 0 : Hc, flPen: 0, fallback: false, text: false, capsOnly: false, stacked: false, plan: 'inicial', joined: true, intent: libre ? 'libre' : 'gesto', topo, v: GESTO_V, body: bodyFrom };
   geom.q = quality(geom);
+  return geom;
+}
+
+/* =====================================================================
+   (2026-12-10 tarde) GESTO v3 — «autógrafo complejo» aprendido de las láminas del usuario (30 firmas + 7 hojas de ejemplo).
+   Rasgos medidos en las referencias y cómo se construyen aquí (marco recto, x-altura = 1; al final una sola cizalla de muñeca):
+     1. Entrada grande: LAZO-HUEVO inclinado (capitales redondas O C G Q D A E…) o LANZA (hoja larga que sube en diagonal desde
+        abajo a la izquierda) o CAPITAL rápida de 3–4.5 alturas. El cuerpo queda dentro/junto a la punta derecha del lazo.
+     2. Cuerpo APRETADO: unidades de 0.3–0.45 de ancho por x-altura (arcadas n/m, ojales estrechos e, lazos altos l/f/h/b/d/k/t,
+        lazos bajos g/j/p/q/y/z) con decrescendo de amplitud y línea base que sube: es el oscilador de la muñeca.
+     3. Remate de muñeca: EFE (lazo alto + lazo bajo largo que cruza y sale en latigazo), COLA larga y estrecha, LÁTIGO diagonal
+        o BARRIDO (lazo bajo cuyo regreso pasa largo por debajo de todo el nombre).
+     4. Marcas: guion suelto a media altura al final, rayita + punto, tajo bajo la capital.
+     5. Inclinación fuerte y constante (20–32°) aplicada una sola vez → los lazos y astas quedan paralelos en ángulo, sin rieles.
+   Nada de zigzags sueltos ni ondas abiertas: todo garabato lleva lazos y cuerpo apretado (el usuario los rechazó por simples).
+   ===================================================================== */
+const ROUND_CAP = 'OCGQDAEUSaocgqdeu';
+function tightBody(chars, rc, o){
+  const pts = []; let x = o.x0, amp = o.a0, nA = 0, nD = 0, i = 0;
+  const ASC = 'bdfhklt', DESC = 'gjpqyz';
+  for (const c0 of chars){ const c = c0.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    if (!/[a-zñ]/.test(c)) continue; if (i >= o.maxN) break;
+    const w = o.w*rf(rc, .86, 1.14), yb = o.rise*i, a = amp; amp = Math.max(.55, amp*o.decay);
+    if (ASC.includes(c) && nA < o.maxAsc){ nA++; const h = o.asc*rf(rc, .85, 1.1)*Math.max(.8, a);
+      pts.push([x + w*.3, a*.9 + yb], [x + w*.62, h*.72 + yb], [x + w*.72, h + yb], [x + w*.5, h*.95 + yb], [x + w*.36, h*.5 + yb], [x + w*.3, .15 + yb], [x + w*.55, .02 + yb], [x + w*.95, .45*a + yb]); x += w*1.05; }
+    else if (DESC.includes(c) && nD < o.maxDesc){ nD++; const d = o.desc*rf(rc, .85, 1.1);
+      pts.push([x + w*.3, a*.85 + yb], [x + w*.62, a + yb], [x + w*.62, .1 + yb], [x + w*.52, -d*.6 + yb], [x + w*.34, -d + yb], [x + w*.08, -d*.86 + yb], [x + w*.2, -d*.42 + yb], [x + w*.8, .08 + yb], [x + w*1.05, .4*a + yb]); x += w*1.12; }
+    else if (c === 'e' || c === 'l' || c === 'b'){ pts.push([x + w*.5, a*.62 + yb], [x + w*.66, a*.97 + yb], [x + w*.42, a*.93 + yb], [x + w*.3, a*.45 + yb], [x + w*.55, .02 + yb], [x + w*.95, .32*a + yb]); x += w; }
+    else { const k = 'mw'.includes(c) ? 2 : 1;
+      for (let j = 0; j < k; j++){ const ww = w*(k > 1 ? .78 : 1);
+        if (o.garland) pts.push([x + ww*.1, a*.35 + yb], [x + ww*.38, .03 + yb], [x + ww*.72, a*.3 + yb], [x + ww*.9, a + yb]);
+        else pts.push([x + ww*.12, a*.72 + yb], [x + ww*.46, a + yb], [x + ww*.8, a*.55 + yb], [x + ww*.94, .04 + yb]);
+        x += ww; } }
+    i++; }
+  return { pts, x, end: pts.length ? pts[pts.length - 1] : [o.x0, 0] };
+}
+function gestOf3(spec, tokens, cplx){
+  const F = FAMILIES[spec.family]; if (!F || F.mono || F.hershey || F.text || !tokens.length) return null;
+  const C = CPLX[clamp(Math.round(Number.isFinite(cplx) ? cplx : 2), 0, 4)], AJ = spec.adj || {};
+  const VL = [...(spec.vPrev || []), ...(spec.vAmt ? [[spec.vAmt, spec.vSeed]] : [])];
+  const near = (g, salt, k = 1) => VL.reduce((h, [a, sd]) => nearStream(h, a*k, (sd ^ salt) >>> 0), g);
+  const rd = mulberry((spec.seed ^ 0x2545f491) >>> 0 || 13), rc = near(mulberry((spec.seed ^ 0x9e3779b1) >>> 0 || 17), 0x7f4a7c15);
+  const libre = spec.intent === 'libre';
+  const tk = tokens.map(parseChars).filter(c => c.length), first = tk[0], last = tk[tk.length - 1];
+  if (!first) return null;
+  const initial = first[0].c.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
+  const round = ROUND_CAP.includes(initial);
+  // ---- topología (rd: no la mueve «Similares») ----
+  const TOPO = libre ? { huevo: 1.3, trenza: 1.2, lanza: 1 } : { huevo: round ? 1.5 : 0, capital: 1.2, lanza: .8, tajo: .45 };
+  const topo = spec.topo && TOPO[spec.topo] ? spec.topo : wpick(rd, TOPO);
+  // ---- muñeca: inclinación y ritmo ----
+  const slant = clamp(rf(rc, .36, .6) + (rr(rc, F.slant) - .3)*.35 + (AJ.slant || 0), .12, .85), rise = rf(rc, -.01, .035);
+  const garland = rd() < (F.lowF === 0 ? .2 : .35), lvl = C.lvl ?? 2;
+  // ---- entrada ----
+  let entry = [], Hc = 1, bx0 = .2, used = [], extras = [];
+  if (topo === 'huevo'){
+    // lazo-huevo: nace dentro, sube a la punta derecha, barre arriba a la izquierda, rodea por abajo y vuelve al cuerpo cruzando su arranque
+    const Lw = rf(rc, 2.8, 4.3)*(AJ.cap || 1), Ho = rf(rc, 2.3, 3.3)*(AJ.cap || 1), Dd = rf(rc, .6, 1.2), e = rf(rc, .18, .32);
+    const ax = Lw*.5, ay = (Ho + Dd)*.5, rot = rf(rc, .1, .28), phi0 = -.5, sweep = TAU + rf(rc, .25, .5), N = 14;
+    const raw = []; for (let i = 0; i <= N; i++){ const t = i/N, f = phi0 + t*sweep, sh = 1 - .1*t, ryy = ay*(1 - e*Math.cos(f))*sh, rxx = ax*sh;
+      const ex = Math.cos(f)*rxx, ey = Math.sin(f)*ryy; raw.push([ex*Math.cos(rot) - ey*Math.sin(rot), ex*Math.sin(rot) + ey*Math.cos(rot)]); }
+    const s0 = [.15, .35], dx = s0[0] - raw[0][0], dy = s0[1] - raw[0][1];
+    entry = raw.map(p => [p[0] + dx, p[1] + dy]); const eE = entry[entry.length - 1]; bx0 = Math.max(eE[0], .3) + .1; Hc = Ho;
+    entry.push([bx0, .25]);
+  } else if (topo === 'lanza' || topo === 'trenza'){
+    // lanza: hoja larga y estrecha que sube en diagonal desde abajo a la izquierda (trenza: más corta, el cuerpo manda)
+    const L = topo === 'trenza' ? rf(rc, 1.6, 2.4) : rf(rc, 3.2, 4.6)*(AJ.cap || 1), H = topo === 'trenza' ? rf(rc, 1.6, 2.2) : rf(rc, 3, 4.2)*(AJ.cap || 1), w = rf(rc, .6, .9);
+    // la punta baja es una hoja de verdad (vuelta con radio de pluma, sin «V»); arriba, pico estrecho y redondo
+    const T = [-L*.6, -H*.6], Tp = [L*.08, H], dl = Math.hypot(Tp[0] - T[0], Tp[1] - T[1]), v = [(Tp[0] - T[0])/dl, (Tp[1] - T[1])/dl], n = [-v[1], v[0]], Ll = dl*rf(rc, .36, .5);
+    const at = (k, m) => [T[0] + v[0]*k + n[0]*m, T[1] + v[1]*k + n[1]*m];
+    entry = [at(Ll*.3, -w*.5), at(Ll*.1, -w*.42), at(-w*.32, 0), at(Ll*.12, w*.45), at(Ll*.55, w*.4), at(dl*.8, w*.12),
+      [Tp[0] - .04, Tp[1] - .12], [Tp[0] + .06, Tp[1]], [Tp[0] + .16, Tp[1] - .1], [Tp[0] + .1, H*.6], [.25, .35], [.4, .05]];
+    bx0 = .4; Hc = H;
+  } else {
+    // capital rápida (capital/tajo): esqueleto dramático o de UPPER, 3–4.5 alturas, la mitad de su pie bajo la línea
+    Hc = rf(rc, 3.1, 4.4)*(AJ.cap || 1); const D = Hc*rf(rc, .2, .34), Wc = Hc*rf(rc, .32, .44)*('MNWH'.includes(initial) ? 1.25 : 1);
+    const G0 = DRAMA_CAP[initial] || UPPER[initial] || UPPER.O; let cap = G0.map(([x, y]) => [x*Wc, y*Hc - D]);
+    if (!DRAMA_CAP[initial]) cap = roundTurns(cap, Hc, .05);
+    if (G0[0][1] < .55 && rd() < .6){ const s0 = cap[0], L = Hc*rf(rc, .4, .65), w = Math.max(.5, Hc*rf(rc, .08, .12));
+      entry = [[s0[0] - L*.1, s0[1] + w*.5], [s0[0] - L*.55, s0[1] + w*.55], [s0[0] - L, s0[1] + w*.25], [s0[0] - L*.92, s0[1] - w*.25], [s0[0] - L*.45, s0[1] - w*.35]]; }
+    entry = entry.concat(cap);
+    for (const b of (DRAMA_BAR[initial] || [])) extras.push({ c: b.map(([x, y]) => [x*Wc, y*Hc - D]), kind: 'bar' });
+    bx0 = Math.max(...cap.map(p => p[0])) - Wc*rf(rc, .02, .15);
+    if (topo === 'tajo') used.push('tajo');
+  }
+  // ---- cuerpo apretado ----
+  const lowTail = c => c.map(x => x.c);
+  let src;
+  if (libre) src = lowTail(tk.length > 1 ? (rd() < .5 ? last : first.slice(1).concat(last)) : first.slice(1));
+  else src = lowTail(first.length >= 3 ? first.slice(1) : tk.length > 1 ? last : first.slice(1));
+  if (src.length < 3) src = src.concat(['m', 'e', 'n', 'a'].slice(0, 3 - src.length + 1));
+  if (topo === 'trenza'){   // trenza: astas altas alternadas con arcadas (mff, ffff)
+    src = src.map((c, i) => i % 2 ? (/[aeiou]/.test(c) ? 'n' : c) : 'l'); }
+  const bw = rf(rc, .36, .5)*(topo === 'trenza' ? 1.3 : 1)*(F.wid ? clamp(rr(rc, F.wid), .8, 1.15) : 1)*(AJ.scrib ? clamp(1/AJ.scrib, .75, 1.25) : 1);
+  const body = tightBody(src, rc, { x0: bx0, a0: rf(rc, .95, 1.15), w: bw, decay: rf(rc, .9, .97), rise, asc: rf(rc, 2.2, 3.2), desc: rf(rc, 2.2, 3.2),
+    maxAsc: topo === 'trenza' ? 4 : ri(rd, 1, 2), maxDesc: ri(rd, 0, 1), maxN: ri(rd, 5, 8) + (lvl > 2 ? 1 : 0), garland });
+  // ---- remate de muñeca ----
+  const remW = AJ.rub === false ? { seco: 1 } : { efe: 1.4, cola: 1.1, latigo: .55 }   // «barrido» queda sólo por spec.rem: con lanza/capital baja forma una bolsa cerrada;
+  const rem = spec.rem && (remW[spec.rem] || spec.rem === 'barrido') && AJ.rub !== false ? spec.rem : wpick(rd, remW); const E = body.end, tail = [];
+  const flickL = rf(rc, 2, 3.4), flickA = rf(rc, .5, .85);
+  if (rem === 'efe'){ const h = rf(rc, 2.4, 3.4), d = rf(rc, 2.4, 3.4), w = rf(rc, .45, .7), x = E[0] + rf(rc, .2, .4);   // la efe va DESPUÉS del cuerpo, sin taparlo
+    tail.push([x + w*.45, 1.1], [x + w*.85, h*.8], [x + w*.92, h], [x + w*.68, h*.94], [x + w*.36, .1], [x + w*.24, -d*.6], [x + w*.08, -d], [x - w*.3, -d*.88], [x - w*.12, -d*.45], [x + w*.9, -.15],
+      [x + w*.9 + flickL*.55, -.15 + flickL*.55*Math.tan(flickA)*.8], [x + w*.9 + flickL, -.15 + flickL*Math.tan(flickA)*.85]); }
+  else if (rem === 'cola'){ const d = rf(rc, 2.6, 3.8), w = rf(rc, .6, 1), x = E[0];
+    tail.push([x + .3, E[1] + .1], [x + .45, -d*.55], [x + .2, -d], [x - w*.5, -d*.85], [x - w*.3, -d*.4], [x + .7, .05], [x + .7 + flickL*.6, flickL*.6*Math.tan(flickA)*.8], [x + .7 + flickL, flickL*Math.tan(flickA)*.85]); }
+  else if (rem === 'latigo'){ tail.push([E[0] + flickL*.3, E[1] + .08], [E[0] + flickL*.7, E[1] + flickL*.3], [E[0] + flickL*1.1, E[1] + flickL*rf(rc, .55, .8)]); }
+  else if (rem === 'barrido'){ const d = rf(rc, 1.8, 2.6), x = E[0], X0 = Math.min(...entry.map(p => p[0])), back = Math.max(2, (x - X0)*rf(rc, .7, 1.05));
+    // lazo bajo cuyo regreso barre largo por debajo del nombre y remonta al final (subrayado de muñeca, nunca recto)
+    // lazo bajo estrecho y regreso largo, bajo y casi tendido hacia la izquierda (sin volver: una bolsa cerrada se ve mal)
+    const yb = -d*rf(rc, .62, .75);
+    tail.push([x + .35, E[1] - .1], [x + .45, -d*.6], [x + .18, -d], [x - .35, -d*.92], [x - back*.45, yb - .12], [x - back, yb + .05], [x - back - rf(rc, .8, 1.6), yb + rf(rc, .25, .55)]); }
+  if (rem !== 'seco') used.push(rem);
+  // ---- trazo principal ----
+  const strokes = [{ c: entry.concat(body.pts, tail), kind: 'main' }];
+  for (const e of extras) strokes.push(e);
+  const xs = [], ys = []; for (const s of strokes) for (const p of s.c){ xs.push(p[0]); ys.push(p[1]); }
+  const X0 = Math.min(...xs), X1 = Math.max(...xs), Y0 = Math.min(...ys);
+  if (!spec.one && topo === 'tajo' && AJ.rub !== false){ const x0 = X0 - .3, y0 = -Hc*.3, x1 = bx0 + (body.x - bx0)*rf(rc, .2, .5), y1 = Math.min(y0 + (x1 - x0)*Math.tan(rf(rc, .45, .65)), -.5);
+    strokes.push({ c: [[x0, y0], [(x0*2 + x1)/3, (y0*2 + y1)/3 + .03], [(x0 + x1*2)/3, (y0 + y1*2)/3 + .02], [x1, y1]], kind: 'tajo', keep: true }); }
+  // guion suelto a media altura tras el final (muy frecuente en las referencias) o rayita + punto bajo el cuerpo
+  if (!spec.one && AJ.rub !== false){ const r = rd();
+    if (r < .3 && rem !== 'barrido'){ const gx = Math.max(E[0], ...tail.map(p => p[0]).slice(-1)) + rf(rc, .4, .8), gy = rf(rc, .3, .7), L = rf(rc, .8, 1.4);
+      strokes.push({ c: [[gx, gy], [gx + L*.5, gy + .05], [gx + L, gy + .02]], kind: 'guion', keep: true }); used.push('guion'); }
+    else if (r < .5 && topo !== 'tajo'){ const mx = bx0 + (body.x - bx0)*rf(rc, .25, .55), my = -rf(rc, .9, 1.3), Ld = rf(rc, .6, .9), ad = rf(rc, .2, .45);
+      strokes.push({ c: [[mx, my], [mx + Ld*.5, my + Ld*.5*Math.tan(ad) + .02], [mx + Ld, my + Ld*Math.tan(ad)]], kind: 'raya', keep: true });
+      strokes.push({ c: [[mx + Ld + .4, my + Ld*Math.tan(ad)*.4], [mx + Ld + .415, my + Ld*Math.tan(ad)*.4 + .008]], dot: true, kind: 'punto' }); used.push('raya'); } }
+  // ---- de puntos de control a trazo de mano ----
+  const hd = strokes.map(s => s.dot ? s : ({ ...s, c: s.kind === 'main' ? neuro(roundTurns(s.c, 1, .05), rc, { over: .12, sig: .44 }) : s.keep ? neuro(s.c, rc, { over: .05, sig: .4 }) : spline(s.c) }));
+  const shear = p => [p[0] + p[1]*slant, p[1] + p[0]*rise*.3];
+  const geom = finalize(hd.filter(s => s.c.length >= 2).map(s => ({ ...s, c: s.c.map(shear) })), null, F, spec.seed);
+  const kept = hd.filter(s => s.c.length >= 2).map(s => !!s.keep);
+  if (kept.length === geom.strokes.length){ const all = geom.strokes, keepS = all.filter((_, i) => kept[i]);
+    geom.strokes = all.filter((_, i) => !kept[i]); geom.relax = relaxStraights(geom, geom.fit.s);
+    geom.strokes = geom.strokes.concat(keepS); let t = 0; for (const st of geom.strokes){ st.n0 = t; t += st.pts.length; } geom.total = t; }
+  else geom.relax = relaxStraights(geom, geom.fit.s);
+  refit(geom);
+  geom.used = used; geom.mode = libre ? 'libre' : 'gesto'; geom.topo = topo; geom.form = { mode: geom.mode, words: [] };
+  geom.meta = { lifts: hd.filter(s => !s.dot).length, U: 1, capH: Hc, flPen: 0, fallback: false, text: false, capsOnly: false, stacked: false, plan: 'inicial', joined: true, intent: libre ? 'libre' : 'gesto', topo, v: 3, body: 'apretado', rem };
+  geom.q = quality(geom);
+  // complejidad mínima: vueltas totales del trazo (∑|giro|/2π). Un garabato simple (≤ 5 vueltas) se castiga fuerte.
+  let turn = 0; for (const st of geom.strokes){ const P = st.pts; for (let i = 4; i < P.length - 4; i += 4){ const a = Math.atan2(P[i][1] - P[i-4][1], P[i][0] - P[i-4][0]), b = Math.atan2(P[i+4][1] - P[i][1], P[i+4][0] - P[i][0]); let d = b - a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; turn += Math.abs(d); } }
+  geom.meta.turns = turn/TAU; if (geom.meta.turns < 5){ geom.q.score -= (5 - geom.meta.turns)*8; geom.q.parts.simple = (5 - geom.meta.turns)*8; }
   return geom;
 }
 
@@ -2322,12 +2465,38 @@ function roundCusps(P, U, step){
 // repara la geometría final (px): agujas → lazos; rectas paralelas o encimadas → curvas que se separan
 // "recta larga" = al menos 1.5 alturas de letra (asta, trazo de mayúscula, subrayado); lo más corto es escritura normal
 const RECTA = { Lmin: 1.5, dMax: .45 };
+// (2026-12-10 ronda 4) anti-«mordidas»: ganchitos al final del trazo y giros más cerrados que la punta de la pluma
+function trimHooks(P, U, step){
+  const n = P.length, a = Math.round(U*.3/step), b = Math.round(U*.12/step); if (n < a*4 || b < 2) return { P, c: 0 };
+  let c = 0, Q = P;
+  const ang = (p, q, r, t) => { const ux = q[0]-p[0], uy = q[1]-p[1], vx = t[0]-r[0], vy = t[1]-r[1]; const L = Math.hypot(ux, uy)*Math.hypot(vx, vy) || 1; return Math.acos(clamp((ux*vx + uy*vy)/L, -1, 1)); };
+  const m = Q.length; if (ang(Q[m-1-a], Q[m-1-b], Q[m-1-b], Q[m-1]) > .96){ Q = Q.slice(0, m - b + 1); c++; }
+  if (ang(Q[a], Q[b], Q[b], Q[0]) > .96){ Q = Q.slice(b - 1); c++; }
+  return { P: Q, c };
+}
+function penRadius(P0, U, step){
+  const n = P0.length, k = Math.max(2, Math.round(U*.05/step)), Rmin = U*.06; if (n < 2*k + 5) return { P: P0, c: 0 };
+  let P = P0, c = 0;
+  for (let it = 0; it < 10; it++){
+    const hit = new Uint8Array(n); let h = 0;
+    for (let i = k; i < n - k; i++){ const A = P[i-k], B = P[i], D = P[i+k], ab = Math.hypot(B[0]-A[0], B[1]-A[1]), bd = Math.hypot(D[0]-B[0], D[1]-B[1]), ad = Math.hypot(D[0]-A[0], D[1]-A[1]);
+      const ar2 = Math.abs((B[0]-A[0])*(D[1]-A[1]) - (B[1]-A[1])*(D[0]-A[0])); const R = ar2 > 1e-9 ? ab*bd*ad/(2*ar2) : Infinity; if (R < Rmin){ hit[i] = 1; h++; } }
+    if (!h) break; c += h;
+    const Q = P.map(q => q.slice());
+    for (let i = 1; i < n - 1; i++){ let on = 0; for (let j = Math.max(0, i - k); j <= Math.min(n - 1, i + k); j++) if (hit[j]){ on = 1; break; }
+      if (on) Q[i] = [(P[i-1][0] + 2*P[i][0] + P[i+1][0])/4, (P[i-1][1] + 2*P[i][1] + P[i+1][1])/4]; }
+    P = Q;
+  }
+  return { P, c };
+}
 function relaxStraights(g, U){
   if (!g || !g.strokes || !(U > 0)) return { needles: 0, bowed: 0, left: 0 };
   let needles = 0, bowed = 0;
   for (const st of g.strokes){ if (st.pts.length < 12) continue; const o = openNeedles(st.pts, U, STEP); if (o.opened){ needles += o.opened; st.pts = resample(smoothLine(o.P, 1.6), STEP); } }
   if (!(typeof window !== 'undefined' && window.__NOROUND)) for (const st of g.strokes){ if (st.pts.length < 12) continue; const o = roundCusps(st.pts, U, STEP); if (o.c) st.pts = resample(o.P, STEP); }
   if (!(typeof window !== 'undefined' && window.__NOSOFT)) for (const st of g.strokes){ if (st.pts.length < 12) continue; const o = softenKinks(st.pts, U, STEP); if (o.c) st.pts = resample(o.P, STEP); }
+  if (!(typeof window !== 'undefined' && window.__NOPEN)) for (const st of g.strokes){ if (st.pts.length < 12) continue;
+    const h = trimHooks(st.pts, U, STEP); if (h.c) st.pts = h.P; const o = penRadius(st.pts, U, STEP); if (o.c) st.pts = resample(o.P, STEP); }
   // (2026-12-08) nada de "líneas de regla": tramo tendido ≥ 2.4 U casi recto (desvío ≤ 6 % del largo) → panza de ≈9 % del largo
   let ruled = 0;
   if (!(typeof window !== 'undefined' && window.__NORULE)){
@@ -3023,7 +3192,7 @@ function slotRanker(fresh){
     // mano distinta); si alguna sale mejor según el puntaje, se queda esa
     mutants(best){ return [.05, .09].map(a => ({ ...best.sp, vPrev: [...(best.sp.vPrev || []), ...(best.sp.vAmt ? [[best.sp.vAmt, best.sp.vSeed]] : [])], vAmt: a, vSeed: randSeed() })); },
     extra(group){ const fam = group[0].family, F = FAMILIES[fam], out = [];
-      if (group.intent){ const tops = group.intent === 'libre' ? ['hoja', 'columna', 'tajo', 'ondas', 'resorte', 'rafaga'] : ['hoja', 'tajo', 'columna', 'ovalo'], free = tops.filter(t => (modeN[(group.intent === 'libre' ? 'libre:' : 'gesto:') + t] || 0) < (state.mix === 'mixta' ? 2 : 4));
+      if (group.intent){ const tops = group.intent === 'libre' ? ['huevo', 'trenza', 'lanza'] : ['huevo', 'capital', 'lanza', 'tajo'], free = tops.filter(t => (modeN[(group.intent === 'libre' ? 'libre:' : 'gesto:') + t] || 0) < (state.mix === 'mixta' ? 2 : 4));
         for (let q = 0; q < 4; q++) out.push({ seed: randSeed(), family: fam, intent: group.intent, v: GESTO_V, ...(free.length ? { topo: free[(Math.random()*free.length)|0] } : {}) });
         return out; }
       const ms = (F.mono || F.text || F.hershey ? [] : ['apellido', 'inicialApellido', 'completo', 'nombreGarabato', 'abreviada']).filter(m => (modeN[MODE_CLASS[m] || m] || 0) < modeCap), fs = Object.keys(F.fl || {}).filter(k => k !== 'espiral' && k !== 'ocho' && (flN[k] || 0) < 2 && (FL_AES[k] ?? 1) >= .8);
