@@ -752,7 +752,7 @@ const UPPER = {
   L:[[.3,.72],[.55,.97],[.78,1],[.8,.88],[.62,.86],[.48,.6],[.32,.22],[.18,.04],[.02,.03],[.06,.13],[.3,.07],[.62,.02],[.95,.16]],
   M:[[-0.04,0.8],[0.02,0.96],[0.1,0.99],[0.15,0.85],[0.15,0.5],[0.13,0],[0.21,0.3],[0.29,0.6],[0.36,0.85],[0.42,0.97],[0.47,0.88],[0.49,0.55],[0.48,0.15],[0.47,0],[0.54,0.3],[0.6,0.6],[0.66,0.8],[0.72,0.84],[0.78,0.72],[0.81,0.45],[0.81,0.15],[0.86,0.02],[0.96,0],[1.07,0.1],[1.17,0.28]],   // (2026-12-08) la subida tras el bastón sale en diagonal: ya no corre pegada al palo
   N:[[-0.04,0.8],[0.02,0.96],[0.1,0.99],[0.15,0.85],[0.15,0.5],[0.13,0],[0.21,0.3],[0.29,0.6],[0.36,0.86],[0.44,0.99],[0.51,0.9],[0.54,0.62],[0.54,0.25],[0.58,0.04],[0.67,0],[0.78,0.08],[0.88,0.28]],   // (2026-12-08) la subida tras el bastón sale en diagonal: ya no corre pegada al palo
-  O:[[.55,1],[.25,.9],[.05,.5],[.2,.05],[.55,.05],[.75,.5],[.6,.95],[.35,.85],[.7,.8],[.95,.7]],
+  O:[[.6,.98],[.3,.92],[.08,.62],[.06,.25],[.25,.02],[.55,.04],[.78,.3],[.82,.68],[.66,.95],[.45,.9],[.6,.8],[.92,.62],[1.1,.3]],   // (ronda 8) redonda, sale por FUERA del óvalo, sin lazo que parezca l
   P:[[-.06,.55],[.08,.9],[.25,.99],[.2,.5],[.12,0],[.18,.5],[.35,.95],[.7,.97],[.78,.65],[.5,.47],[.22,.5]],
   Q:[[.55,1],[.25,.9],[.05,.5],[.2,.05],[.55,.05],[.75,.5],[.6,.95],[.35,.85],[.38,.35],[.55,-.1],[.8,-.12],[1,.05]],
   R:[[0,.85],[.2,1],[.2,.5],[.12,0],[.18,.5],[.35,.95],[.7,.95],[.72,.62],[.4,.5],[.6,.35],[.7,.05],[.95,.2]],
@@ -995,7 +995,10 @@ function layoutWord(ws, r, P, F, C){
     let low = g[0]; for (const p of g) if (p[1] < low[1]) low = p;
     const info = { x0:x, x1:x + maxX*cw, cw, cs, letter:U, low:low.slice(), G, g }; caps.push(info);
     if (!opt.mono && form.lift){ x += maxX * cw + P.xh*.15; lift(); }   // (2026-12-07c) antes 0.9: con inclinación fuerte el brazo de la W/V caía sobre la letra siguiente
-    else x += Math.max(G[G.length-1][0], (opt.mono ? .55 : .74)*maxX) * cw;   // la siguiente letra invade a lo más ~1/4 del cuerpo de la mayúscula
+    else { let adv = Math.max(G[G.length-1][0], (opt.mono ? .55 : .74)*maxX) * cw;   // la siguiente letra invade a lo más ~1/4 del cuerpo de la mayúscula
+      // (ronda 8) mayúscula de óvalo: la siguiente arranca después de su tinta en la zona de la altura x (la O de «Olga» tapaba la l)
+      if (!opt.mono && !CAP_OLD && 'ODQBS'.includes(U.normalize('NFD')[0])){ let rx = -Infinity; for (const p of g.slice(0, -3)) if (p[1] <= P.xh*3.3 && p[1] >= -P.xh*.25) rx = Math.max(rx, p[0]); if (rx > -Infinity) adv = Math.max(adv, rx - x + P.xh*.12); }
+      x += adv; }
     return info;
   };
   let li = 0, liftUsed = false, lowFinal = false, prevHF = false;
@@ -1579,7 +1582,7 @@ function buildDrawn(spec, cplx){
      rd  = seed ^ 0x2545f491  decisiones discretas (topología, remate, marcas). NO se empuja: "Similares" conserva la topología.
      rc  = seed ^ 0x9e3779b1  medidas continuas; "Similares" lo empuja (nearStream) para escribir la misma firma otra vez.
    ===================================================================== */
-const GESTO_V = 6;   // v2 = primera versión publicada (6ae2f0d), se conserva para favoritas; v3 = autógrafo complejo
+const GESTO_V = 7;   // v2 = primera versión publicada (6ae2f0d), se conserva para favoritas; v3 = autógrafo complejo
 // columnas abstractas de la rúbrica libre (sin letra): aguja alta, ese alargada, gancho, doble asta
 const LIBRE_COL = {
   aguja: [[.05, .05], [.35, .6], [.5, 1], [.56, .7], [.52, .2], [.5, -.02], [.62, .2], [.9, .38]],
@@ -1612,11 +1615,14 @@ const LOWER_V5 = { a:[[0,.15],[.3,.7],[.5,.9],[.28,1],[.06,.6],[.15,.08],[.38,.1
   d:[[0,.15],[.3,.7],[.5,.9],[.28,1],[.06,.6],[.15,.08],[.38,.15],[.55,.9],[.62,1.6],[.7,2.2],[.6,1.2],[.55,.3],[.65,.02],[.9,.2]],
   g:[[0,.15],[.3,.7],[.5,.9],[.28,1],[.06,.6],[.15,.08],[.38,.15],[.55,.9],[.5,0],[.42,-.8],[.25,-1.15],[.05,-.9],[.25,-.35],[.55,-.05],[.85,.25]],
   o:[[0,.15],[.3,.7],[.45,.95],[.22,.98],[.06,.55],[.18,.05],[.42,.15],[.5,.6],[.45,.95],[.65,.85],[.85,.85]] };   // (ronda 7) a/d/g/o de antes
+let CAP_OLD = false;   // (ronda 8) true: la mayúscula avanza como antes (sin despeje de su óvalo)
+const UPPER_V6 = { O:[[.55,1],[.25,.9],[.05,.5],[.2,.05],[.55,.05],[.75,.5],[.6,.95],[.35,.85],[.7,.8],[.95,.7]] };
+const LOWER_V6 = { c:[[0,.15],[.35,.8],[.5,.95],[.4,1],[.18,.8],[.08,.35],[.25,.02],[.5,.12],[.7,.3]] };
 function gestOf(spec, tokens, cplx){
-  const v = spec.v | 0; if (v >= 6) return gestOfCur(spec, tokens, cplx);
-  const swap = v >= 5 ? LOWER_V5 : { ...LOWER_V4, ...LOWER_V5 }, keep = {};
-  for (const k in swap){ keep[k] = LOWER[k]; LOWER[k] = swap[k]; } SCRIB_OLD = v < 5;
-  try { return gestOfCur(spec, tokens, cplx); } finally { SCRIB_OLD = false; for (const k in keep) LOWER[k] = keep[k]; }
+  const v = spec.v | 0; if (v >= 7) return gestOfCur(spec, tokens, cplx);
+  const swap = { ...(v < 5 ? LOWER_V4 : {}), ...(v < 6 ? LOWER_V5 : {}), ...LOWER_V6 }, keep = {};
+  for (const k in swap){ keep[k] = LOWER[k]; LOWER[k] = swap[k]; } SCRIB_OLD = v < 5; CAP_OLD = true; const keepO = UPPER.O; UPPER.O = UPPER_V6.O;
+  try { return gestOfCur(spec, tokens, cplx); } finally { SCRIB_OLD = false; CAP_OLD = false; UPPER.O = keepO; for (const k in keep) LOWER[k] = keep[k]; }
 }
 function gestOfCur(spec, tokens, cplx){
   if ((spec.v | 0) >= 3) return gestOf3(spec, tokens, cplx);   // v3 (2870d89) y v4 (más variantes) comparten la ruta; v4 sólo AÑADE sorteos
@@ -1818,7 +1824,9 @@ function tightBody(chars, rc, o){
     else if (c === 'e' || c === 'l' || c === 'b'){ pts.push([x + w*.5, a*.62 + yb], [x + w*.66, a*.97 + yb], [x + w*.42, a*.93 + yb], [x + w*.3, a*.45 + yb], [x + w*.55, .02 + yb], [x + w*.95, .32*a + yb]); x += w; }
     else { const k = 'mw'.includes(c) ? 2 : 1;
       for (let j = 0; j < k; j++){ const ww = w*(k > 1 ? .78 : 1);
-        if (o.garland) pts.push([x + ww*.1, a*.35 + yb], [x + ww*.38, .03 + yb], [x + ww*.72, a*.3 + yb], [x + ww*.9, a + yb]);
+        if (o.ristra){ const ac = (o.n0 = (o.n0 || 0) + 1) % 3 === 1 ? 1.22 : 1, aa = a*ac;   // (v7) ristra: arcos apretados que se inclinan hacia delante; cada 3.º, acento de muñeca
+          pts.push([x + ww*.12, aa*.72 + yb], [x + ww*.44, aa + yb], [x + ww*.74, aa*.6 + yb], [x + ww*.86, .04 + yb]); }
+        else if (o.garland) pts.push([x + ww*.1, a*.35 + yb], [x + ww*.38, .03 + yb], [x + ww*.72, a*.3 + yb], [x + ww*.9, a + yb]);
         else pts.push([x + ww*.12, a*.72 + yb], [x + ww*.46, a + yb], [x + ww*.8, a*.55 + yb], [x + ww*.94, .04 + yb]);
         x += ww; } }
     i++; }
@@ -1844,7 +1852,7 @@ function gestOf3(spec, tokens, cplx){
     ? { huevo: round ? 1.1 : 0, capital: .9, lanza: .7, tajo: .35, arco: 'JTFSILYPRZ'.includes(initial) ? 1 : 0, gota: 'LBDHKFIJ'.includes(initial) ? .8 : 0,
         apellido: twoW && last.length >= 3 ? 1.1 : 0, enlace: twoW && UPPER[ini2] ? .8 : 0, papa: .7, subida: .6 }
     : V >= 4
-    ? (libre ? { huevo: 1.2, trenza: 1, lanza: .9, arco: .9, gota: .8, guirnalda: 1 }
+    ? (libre ? { huevo: 1.2, trenza: 1, lanza: .9, arco: .9, gota: .8, guirnalda: 1, ...(V >= 7 ? { ristra: 1.5 } : {}) }
              : { huevo: round ? 1.4 : 0, capital: 1.1, lanza: .8, tajo: .4, arco: 'JTFSILYPRZ'.includes(initial) ? 1.2 : 0, gota: 'LBDHKFIJ'.includes(initial) ? 1 : 0 })   // con inicial: sólo donde se sigue leyendo la letra
     : (libre ? { huevo: 1.3, trenza: 1.2, lanza: 1 } : { huevo: round ? 1.5 : 0, capital: 1.2, lanza: .8, tajo: .45 });
   const topo = spec.topo && TOPO[spec.topo] ? spec.topo : wpick(rd, TOPO);
@@ -1874,7 +1882,7 @@ function gestOf3(spec, tokens, cplx){
     const Ht = rf(rc, 3.4, 4.6)*(AJ.cap || 1), wg = rf(rc, .7, 1.1);
     entry = [[-1, -.55], [-.45, .35], [-.05, Ht*.55], [wg*.3, Ht*.92], [wg*.55, Ht], [wg*.72, Ht*.9], [wg*.62, Ht*.5], [wg*.4, .3], [wg*.35, -.45], [wg*.6, -.55], [wg*.95, .05]];
     bx0 = wg + .05; Hc = Ht;
-  } else if (topo === 'lanza' || topo === 'trenza' || topo === 'guirnalda'){
+  } else if (topo === 'lanza' || topo === 'trenza' || topo === 'guirnalda' || topo === 'ristra'){
     // lanza: hoja larga y estrecha que sube en diagonal desde abajo a la izquierda (trenza: más corta, el cuerpo manda)
     const L = topo !== 'lanza' ? rf(rc, 1.6, 2.4) : rf(rc, 3.2, 4.6)*(AJ.cap || 1), H = topo !== 'lanza' ? rf(rc, 1.6, 2.2) : rf(rc, 3, 4.2)*(AJ.cap || 1), w = rf(rc, .6, .9);
     // la punta baja es una hoja de verdad (vuelta con radio de pluma, sin «V»); arriba, pico estrecho y redondo
@@ -1915,11 +1923,13 @@ function gestOf3(spec, tokens, cplx){
   if (topo === 'trenza'){   // trenza: astas altas alternadas con arcadas (mff, ffff)
     src = src.map((c, i) => i % 2 ? (/[aeiou]/.test(c) ? 'n' : c) : 'l'); }
   if (topo === 'guirnalda') src = new Array(ri(rd, 8, 12)).fill('n');
+  if (topo === 'ristra') src = new Array(ri(rd, 10, 15)).fill('n');   // (v7) «mmmm» rápidas y juntas
   if (topo === 'enlace'){ src = lowTail(last.slice(1)); if (src.length < 3) src = src.concat(['e', 'n', 'a'].slice(0, 3 - src.length)); }   // guirnalda (v4): ristra larga de arcadas que se apaga
   const legBody = (V >= 4 && !libre && topo !== 'trenza' && rd() < .35) || topo === 'apellido';   // (v4) cuerpo con letras de verdad, compactas
-  const bw = rf(rc, .36, .5)*(topo === 'trenza' ? 1.3 : 1)*(F.wid ? clamp(rr(rc, F.wid), .8, 1.15) : 1)*(AJ.scrib ? clamp(1/AJ.scrib, .75, 1.25) : 1);
-  const body = tightBody(src, rc, { x0: bx0, a0: rf(rc, .95, 1.15), w: bw, decay: rf(rc, .9, .97), rise, asc: rf(rc, 2.2, 3.2), desc: rf(rc, 2.2, 3.2),
-    maxAsc: topo === 'trenza' ? 4 : ri(rd, 1, 2), maxDesc: ri(rd, 0, 1), maxN: topo === 'guirnalda' ? 12 : ri(rd, 5, 8) + (lvl > 2 ? 1 : 0), garland });
+  const bw = rf(rc, .36, .5)*(topo === 'trenza' ? 1.3 : topo === 'ristra' ? .78 : 1)*(F.wid ? clamp(rr(rc, F.wid), .8, 1.15) : 1)*(AJ.scrib ? clamp(1/AJ.scrib, .75, 1.25) : 1);
+  const rs = topo === 'ristra';
+  const body = tightBody(src, rc, { x0: bx0, a0: rf(rc, .95, 1.15)*(rs ? 1.08 : 1), w: bw, decay: rf(rc, .9, .97) - (rs ? .035 : 0), rise: rise + (rs ? .045 : 0), asc: rf(rc, 2.2, 3.2), desc: rf(rc, 2.2, 3.2),
+    maxAsc: topo === 'trenza' ? 4 : ri(rd, 1, 2), maxDesc: ri(rd, 0, 1), maxN: topo === 'guirnalda' ? 12 : rs ? 15 : ri(rd, 5, 8) + (lvl > 2 ? 1 : 0), garland: rs ? false : garland, ristra: rs });
   if (topo === 'guirnalda'){ /* decrescendo más marcado: la mano acelera y la ristra se apaga */ }
   let segsExtra = [];
   if (legBody){
@@ -1938,7 +1948,7 @@ function gestOf3(spec, tokens, cplx){
     const yb = Hc*rf(rc, .28, .36); body.pts = body.pts.map(p => [p[0], p[1] + yb]); segsExtra = segsExtra.map(sg => sg.map(p => [p[0], p[1] + yb])); body.end = [body.end[0], body.end[1] + yb]; }
   // ---- remate de muñeca ----
   // «barrido» queda sólo por spec.rem: con lanza/capital baja forma una bolsa cerrada
-  const remW = AJ.rub === false ? { seco: 1 } : V >= 4 ? { efe: 1.3, cola: 1, latigo: .5, dobleEfe: .7, lazoAlto: .7, latigoBajo: .7 } : { efe: 1.4, cola: 1.1, latigo: .55 };
+  const remW = AJ.rub === false ? { seco: 1 } : topo === 'ristra' ? { latigo: 1.3, latigoBajo: 1, efe: .8, lazoAlto: .6 } : V >= 4 ? { efe: 1.3, cola: 1, latigo: .5, dobleEfe: .7, lazoAlto: .7, latigoBajo: .7 } : { efe: 1.4, cola: 1.1, latigo: .55 };
   const rem = spec.rem && (remW[spec.rem] || spec.rem === 'barrido') && AJ.rub !== false ? spec.rem : wpick(rd, remW); const E = body.end, tail = [];
   const flickL = rf(rc, 2, 3.4), flickA = rf(rc, .5, .85);
   if (rem === 'efe'){ const h = rf(rc, 2.4, 3.4), d = rf(rc, 2.4, 3.4), w = rf(rc, .45, .7), x = E[0] + rf(rc, .2, .4);   // la efe va DESPUÉS del cuerpo, sin taparlo
@@ -3194,7 +3204,7 @@ function newSlots(){
 // clase visual de una firma para los topes de la tanda: el autógrafo de un nombre de 1–2 letras («A Salinas») se ve como dos
 // iniciales; el gesto y la rúbrica libre cuentan por topología
 function classOf(g){
-  if (g.meta && g.meta.intent) return 'auto:' + (g.topo || '-');   // (ronda 7) gesto y libre juntos: un «huevo» es un huevo
+  if (g.meta && g.meta.intent) return 'auto:' + (g.topo === 'ristra' || g.topo === 'guirnalda' ? 'mmmm' : (g.topo || '-'));   // (ronda 7) gesto y libre juntos: un «huevo» es un huevo
   if (g.mode === 'autografo' && g.form && g.form.words && g.form.words.every(w => w.initialOnly || !w.chars || w.chars.length < 3)) return 'caps';
   return MODE_CLASS[g.mode] || g.mode;
 }
@@ -3249,7 +3259,8 @@ function slotRanker(fresh){
         const tailN = (flN.estela || 0) + (flN.latigo || 0) + (flN.remate || 0); if ((fl === 'estela' || fl === 'latigo' || fl === 'remate') && tailN >= 3) v -= 25;   // (2026-12-08) colas iguales
         // (Fase 1) tanda de 12 con variedad garantizada: a lo más 2 con el mismo arquetipo y 2 con la misma rúbrica principal
         if ((modeN[cls] || 0) >= mc) v -= 1000; if (fl !== '-' && fl !== 'g:-' && (flN[fl] || 0) >= fc) v -= 1000;
-        if (cls === 'caps' && state.mix === 'mixta' && (modeN.caps || 0) >= 1) v -= 1000;   // (ronda 7) una sola de sólo iniciales
+        if (cls === 'caps' && state.mix === 'mixta' && (modeN.caps || 0) >= 1) v -= 1000;
+        if (cls === 'caps' && state.mix === 'mixta' && !FAMILIES[sp.family].mono) v -= 60;   // (ronda 7) una sola de sólo iniciales
         if (it) v -= 5*Math.max(0, (modeN['body:' + (g.meta.body || '-')] || 0) - 2);   // (ronda 7) cuerpos alternados
         if (it) for (const mk of ['guion', 'raya']) if (g.used.includes(mk) && (modeN['mark:' + mk] || 0) >= 1) v -= 22;   // (ronda 7) el guion suelto no se repite
         if (g.q.score < 72) v -= 120;   // (2026-12-10) piso de calidad: sólo pasa si ninguna candidata de la casilla lo cumple
@@ -3281,7 +3292,7 @@ function slotRanker(fresh){
     // mano distinta); si alguna sale mejor según el puntaje, se queda esa
     mutants(best){ return [.05, .09].map(a => ({ ...best.sp, vPrev: [...(best.sp.vPrev || []), ...(best.sp.vAmt ? [[best.sp.vAmt, best.sp.vSeed]] : [])], vAmt: a, vSeed: randSeed() })); },
     extra(group){ const fam = group[0].family, F = FAMILIES[fam], out = [];
-      if (group.intent){ const tops = group.intent === 'libre' ? ['huevo', 'trenza', 'lanza', 'arco', 'gota', 'guirnalda'] : ['huevo', 'capital', 'lanza', 'tajo', 'arco', 'gota', 'apellido', 'enlace', 'papa', 'subida'], free = tops.filter(t => (modeN['auto:' + t] || 0) < (state.mix === 'mixta' ? 1 : 3));
+      if (group.intent){ const tops = group.intent === 'libre' ? ['huevo', 'trenza', 'lanza', 'arco', 'gota', 'guirnalda', 'ristra'] : ['huevo', 'capital', 'lanza', 'tajo', 'arco', 'gota', 'apellido', 'enlace', 'papa', 'subida'], free = tops.filter(t => (modeN['auto:' + (t === 'ristra' || t === 'guirnalda' ? 'mmmm' : t)] || 0) < (state.mix === 'mixta' ? 1 : 3));
         for (let q = 0; q < 4; q++) out.push({ seed: randSeed(), family: fam, intent: group.intent, v: GESTO_V, ...(free.length ? { topo: free[(Math.random()*free.length)|0] } : {}) });
         return out; }
       const ms = (F.mono || F.text || F.hershey ? [] : ['apellido', 'inicialApellido', 'completo', 'nombreGarabato', 'abreviada']).filter(m => (modeN[MODE_CLASS[m] || m] || 0) < modeCap), fs = Object.keys(F.fl || {}).filter(k => k !== 'espiral' && k !== 'ocho' && (flN[k] || 0) < 2 && (FL_AES[k] ?? 1) >= .8);
