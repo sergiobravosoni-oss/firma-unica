@@ -1572,7 +1572,7 @@ function buildDrawn(spec, cplx){
      rd  = seed ^ 0x2545f491  decisiones discretas (topología, remate, marcas). NO se empuja: "Similares" conserva la topología.
      rc  = seed ^ 0x9e3779b1  medidas continuas; "Similares" lo empuja (nearStream) para escribir la misma firma otra vez.
    ===================================================================== */
-const GESTO_V = 3;   // v2 = primera versión publicada (6ae2f0d), se conserva para favoritas; v3 = autógrafo complejo
+const GESTO_V = 4;   // v2 = primera versión publicada (6ae2f0d), se conserva para favoritas; v3 = autógrafo complejo
 // columnas abstractas de la rúbrica libre (sin letra): aguja alta, ese alargada, gancho, doble asta
 const LIBRE_COL = {
   aguja: [[.05, .05], [.35, .6], [.5, 1], [.56, .7], [.52, .2], [.5, -.02], [.62, .2], [.9, .38]],
@@ -1599,7 +1599,7 @@ const DRAMA_CAP = {
 // barras aparte (pluma levantada): la T y la F se leen por su barra; la X por su segunda diagonal
 const DRAMA_BAR = { T: [[[-.1, .9], [.4, 1.02], [1.05, .98]]], F: [[[-.1, .9], [.4, 1.02], [1.05, .98]], [[.2, .52], [.75, .56]]], X: [[[.9, 1], [.55, .55], [.25, .12], [.05, 0]]], H: [] };
 function gestOf(spec, tokens, cplx){
-  if ((spec.v | 0) >= 3) return gestOf3(spec, tokens, cplx);
+  if ((spec.v | 0) >= 3) return gestOf3(spec, tokens, cplx);   // v3 (2870d89) y v4 (más variantes) comparten la ruta; v4 sólo AÑADE sorteos
   const F = FAMILIES[spec.family]; if (!F || F.mono || F.hershey || F.text || !tokens.length) return null;
   const C = CPLX[clamp(Math.round(Number.isFinite(cplx) ? cplx : 2), 0, 4)], AJ = spec.adj || {};
   const VL = [...(spec.vPrev || []), ...(spec.vAmt ? [[spec.vAmt, spec.vSeed]] : [])];
@@ -1816,7 +1816,11 @@ function gestOf3(spec, tokens, cplx){
   const initial = first[0].c.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase();
   const round = ROUND_CAP.includes(initial);
   // ---- topología (rd: no la mueve «Similares») ----
-  const TOPO = libre ? { huevo: 1.3, trenza: 1.2, lanza: 1 } : { huevo: round ? 1.5 : 0, capital: 1.2, lanza: .8, tajo: .45 };
+  const V = spec.v | 0;
+  const TOPO = V >= 4
+    ? (libre ? { huevo: 1.2, trenza: 1, lanza: .9, arco: .9, gota: .8, guirnalda: 1 }
+             : { huevo: round ? 1.4 : 0, capital: 1.1, lanza: .8, tajo: .4, arco: 'JTFSILYPRZ'.includes(initial) ? 1.2 : 0, gota: 'LBDHKFIJ'.includes(initial) ? 1 : 0 })   // con inicial: sólo donde se sigue leyendo la letra
+    : (libre ? { huevo: 1.3, trenza: 1.2, lanza: 1 } : { huevo: round ? 1.5 : 0, capital: 1.2, lanza: .8, tajo: .45 });
   const topo = spec.topo && TOPO[spec.topo] ? spec.topo : wpick(rd, TOPO);
   // ---- muñeca: inclinación y ritmo ----
   const slant = clamp(rf(rc, .36, .6) + (rr(rc, F.slant) - .3)*.35 + (AJ.slant || 0), .12, .85), rise = rf(rc, -.01, .035);
@@ -1832,9 +1836,21 @@ function gestOf3(spec, tokens, cplx){
     const s0 = [.15, .35], dx = s0[0] - raw[0][0], dy = s0[1] - raw[0][1];
     entry = raw.map(p => [p[0] + dx, p[1] + dy]); const eE = entry[entry.length - 1]; bx0 = Math.max(eE[0], .3) + .1; Hc = Ho;
     entry.push([bx0, .25]);
-  } else if (topo === 'lanza' || topo === 'trenza'){
+  } else if (topo === 'arco'){
+    // arco (v4): bóveda ancha que nace a la izquierda, pasa por arriba y baja por la derecha en un asta larga que cruza la línea,
+    // cierra un lazo bajo estrecho y sube al cuerpo (J, T, F, S de las referencias)
+    const Wa = rf(rc, 2.6, 3.8)*(AJ.cap || 1), Ha = rf(rc, 3, 4)*(AJ.cap || 1), Dl = rf(rc, 1.8, 2.6), xs0 = -Wa*.55;
+    entry = [[xs0, Ha*.38], [xs0 + Wa*.12, Ha*.72], [xs0 + Wa*.38, Ha*.97], [xs0 + Wa*.68, Ha], [xs0 + Wa*.9, Ha*.86], [xs0 + Wa*.93, Ha*.62],
+      [xs0 + Wa*.82, Ha*.2], [xs0 + Wa*.7, -Dl*.5], [xs0 + Wa*.6, -Dl], [xs0 + Wa*.46, -Dl*.95], [xs0 + Wa*.44, -Dl*.55], [xs0 + Wa*.72, -.3], [xs0 + Wa*1.02, .25]];
+    bx0 = xs0 + Wa*1.05; Hc = Ha;
+  } else if (topo === 'gota'){
+    // gota (v4): asta-lazo muy alta y estrecha (como una l gigante) con arranque bajo; el cuerpo sale de su pie
+    const Ht = rf(rc, 3.4, 4.6)*(AJ.cap || 1), wg = rf(rc, .7, 1.1);
+    entry = [[-1, -.55], [-.45, .35], [-.05, Ht*.55], [wg*.3, Ht*.92], [wg*.55, Ht], [wg*.72, Ht*.9], [wg*.62, Ht*.5], [wg*.4, .3], [wg*.35, -.45], [wg*.6, -.55], [wg*.95, .05]];
+    bx0 = wg + .05; Hc = Ht;
+  } else if (topo === 'lanza' || topo === 'trenza' || topo === 'guirnalda'){
     // lanza: hoja larga y estrecha que sube en diagonal desde abajo a la izquierda (trenza: más corta, el cuerpo manda)
-    const L = topo === 'trenza' ? rf(rc, 1.6, 2.4) : rf(rc, 3.2, 4.6)*(AJ.cap || 1), H = topo === 'trenza' ? rf(rc, 1.6, 2.2) : rf(rc, 3, 4.2)*(AJ.cap || 1), w = rf(rc, .6, .9);
+    const L = topo !== 'lanza' ? rf(rc, 1.6, 2.4) : rf(rc, 3.2, 4.6)*(AJ.cap || 1), H = topo !== 'lanza' ? rf(rc, 1.6, 2.2) : rf(rc, 3, 4.2)*(AJ.cap || 1), w = rf(rc, .6, .9);
     // la punta baja es una hoja de verdad (vuelta con radio de pluma, sin «V»); arriba, pico estrecho y redondo
     const T = [-L*.6, -H*.6], Tp = [L*.08, H], dl = Math.hypot(Tp[0] - T[0], Tp[1] - T[1]), v = [(Tp[0] - T[0])/dl, (Tp[1] - T[1])/dl], n = [-v[1], v[0]], Ll = dl*rf(rc, .36, .5);
     const at = (k, m) => [T[0] + v[0]*k + n[0]*m, T[1] + v[1]*k + n[1]*m];
@@ -1861,11 +1877,26 @@ function gestOf3(spec, tokens, cplx){
   if (src.length < 3) src = src.concat(['m', 'e', 'n', 'a'].slice(0, 3 - src.length + 1));
   if (topo === 'trenza'){   // trenza: astas altas alternadas con arcadas (mff, ffff)
     src = src.map((c, i) => i % 2 ? (/[aeiou]/.test(c) ? 'n' : c) : 'l'); }
+  if (topo === 'guirnalda') src = new Array(ri(rd, 8, 12)).fill('n');   // guirnalda (v4): ristra larga de arcadas que se apaga
+  const legBody = V >= 4 && !libre && topo !== 'trenza' && rd() < .35;   // (v4) cuerpo con letras de verdad, compactas
   const bw = rf(rc, .36, .5)*(topo === 'trenza' ? 1.3 : 1)*(F.wid ? clamp(rr(rc, F.wid), .8, 1.15) : 1)*(AJ.scrib ? clamp(1/AJ.scrib, .75, 1.25) : 1);
   const body = tightBody(src, rc, { x0: bx0, a0: rf(rc, .95, 1.15), w: bw, decay: rf(rc, .9, .97), rise, asc: rf(rc, 2.2, 3.2), desc: rf(rc, 2.2, 3.2),
-    maxAsc: topo === 'trenza' ? 4 : ri(rd, 1, 2), maxDesc: ri(rd, 0, 1), maxN: ri(rd, 5, 8) + (lvl > 2 ? 1 : 0), garland });
+    maxAsc: topo === 'trenza' ? 4 : ri(rd, 1, 2), maxDesc: ri(rd, 0, 1), maxN: topo === 'guirnalda' ? 12 : ri(rd, 5, 8) + (lvl > 2 ? 1 : 0), garland });
+  if (topo === 'guirnalda'){ /* decrescendo más marcado: la mano acelera y la ristra se apaga */ }
+  let segsExtra = [];
+  if (legBody){
+    const bc = first.length >= 3 ? first.slice(1) : tk.length > 1 ? last.map(c => ({ ...c, c: c.c.toLowerCase() })) : first.slice(1);
+    const P = { slant: 0, rise: 0, wid: rr(rc, F.wid)*.88, xh: 1, ascK: Math.min(1.6, rr(rc, F.ascK)), descK: Math.min(1.4, rr(rc, F.descK)), cap: F.cap, capW: F.capW, keep: [9, 9],
+      decay: Math.max(.94, rr(rc, F.decay)), scribStyle: wpick(rd, F.scrib), scribDec: rf(rc, .84, .93), loops: false, noDots: true, ro: rc, rv: mulberry((spec.seed ^ 0x51ed270b) >>> 0 || 19),
+      plan: 'inicial', liftP: 0, termW: { seco: 1 }, one: !!spec.one, lowF: rd() < (F.lowF ?? .75) ? 'allure' : null };
+    let g = null; if (bc.length) try { g = layoutWord({ chars: bc, noCap: true, legible: Math.min(bc.length, ri(rd, 4, 8)), maxTok: 3, isLast: true, term: 'seco', line: false }, rc, P, F, C); } catch (e){ g = null; }
+    if (g && g.segs.length){ const mx = Math.min(...g.segs.flat().map(p => p[0])), kx = rf(rc, .84, .92);
+      const segs = g.segs.map(sg => sg.map(p => [bx0 + (p[0] - mx)*kx, p[1]]));
+      body.pts = segs[0]; segsExtra = segs.slice(1); const ls = segs[segs.length - 1]; body.end = ls[ls.length - 1]; body.x = Math.max(...segs.flat().map(p => p[0])); used.push('letras'); }
+  }
   // ---- remate de muñeca ----
-  const remW = AJ.rub === false ? { seco: 1 } : { efe: 1.4, cola: 1.1, latigo: .55 }   // «barrido» queda sólo por spec.rem: con lanza/capital baja forma una bolsa cerrada;
+  // «barrido» queda sólo por spec.rem: con lanza/capital baja forma una bolsa cerrada
+  const remW = AJ.rub === false ? { seco: 1 } : V >= 4 ? { efe: 1.3, cola: 1, latigo: .5, dobleEfe: .7, lazoAlto: .7, latigoBajo: .7 } : { efe: 1.4, cola: 1.1, latigo: .55 };
   const rem = spec.rem && (remW[spec.rem] || spec.rem === 'barrido') && AJ.rub !== false ? spec.rem : wpick(rd, remW); const E = body.end, tail = [];
   const flickL = rf(rc, 2, 3.4), flickA = rf(rc, .5, .85);
   if (rem === 'efe'){ const h = rf(rc, 2.4, 3.4), d = rf(rc, 2.4, 3.4), w = rf(rc, .45, .7), x = E[0] + rf(rc, .2, .4);   // la efe va DESPUÉS del cuerpo, sin taparlo
@@ -1873,6 +1904,16 @@ function gestOf3(spec, tokens, cplx){
       [x + w*.9 + flickL*.55, -.15 + flickL*.55*Math.tan(flickA)*.8], [x + w*.9 + flickL, -.15 + flickL*Math.tan(flickA)*.85]); }
   else if (rem === 'cola'){ const d = rf(rc, 2.6, 3.8), w = rf(rc, .6, 1), x = E[0];
     tail.push([x + .3, E[1] + .1], [x + .45, -d*.55], [x + .2, -d], [x - w*.5, -d*.85], [x - w*.3, -d*.4], [x + .7, .05], [x + .7 + flickL*.6, flickL*.6*Math.tan(flickA)*.8], [x + .7 + flickL, flickL*Math.tan(flickA)*.85]); }
+  else if (rem === 'dobleEfe'){ const h = rf(rc, 2.3, 3.2), d = rf(rc, 2.3, 3.2), w = rf(rc, .45, .62), x = E[0] + rf(rc, .15, .3), x2 = x + w*rf(rc, 1, 1.25);
+    // dos lazos altos seguidos (ff) y el segundo baja largo, cierra abajo y sale en latigazo
+    tail.push([x + w*.45, 1.1], [x + w*.85, h*.8], [x + w*.92, h], [x + w*.68, h*.94], [x + w*.4, .25], [x2 + w*.1, .6], [x2 + w*.75, h*.72], [x2 + w*.85, h*.9], [x2 + w*.6, h*.86],
+      [x2 + w*.36, .1], [x2 + w*.24, -d*.6], [x2 + w*.08, -d], [x2 - w*.3, -d*.88], [x2 - w*.12, -d*.45], [x2 + w*.9, -.15], [x2 + w*.9 + flickL*.55, -.15 + flickL*.55*Math.tan(flickA)*.8], [x2 + w*.9 + flickL, -.15 + flickL*Math.tan(flickA)*.85]); }
+  else if (rem === 'lazoAlto'){ const h = rf(rc, 2.5, 3.5), w = rf(rc, .5, .75), x = E[0] + .15, L = rf(rc, 2.4, 3.8), a = rf(rc, .1, .3);
+    // lazo alto final que baja a media altura y sale casi tendido (látigo largo y bajo)
+    tail.push([x + w*.4, 1.05], [x + w*.85, h*.78], [x + w*.95, h], [x + w*.7, h*.95], [x + w*.45, h*.45], [x + w*.5, .3], [x + w*.95, .12], [x + w*.95 + L*.55, .12 + L*.55*Math.tan(a)*.7], [x + w*.95 + L, .12 + L*Math.tan(a)]); }
+  else if (rem === 'latigoBajo'){ const d = rf(rc, 2.6, 3.6), w = rf(rc, .6, 1), x = E[0], L = rf(rc, 3, 4.5), a = rf(rc, .12, .3);
+    // cola larga y estrecha cuyo regreso sale en un látigo LARGO Y BAJO que pasa por debajo del final
+    tail.push([x + .3, E[1] + .1], [x + .45, -d*.55], [x + .2, -d], [x - w*.5, -d*.85], [x - w*.3, -d*.42], [x + .5, -d*.3], [x + .5 + L*.5, -d*.3 + L*.5*Math.tan(a)*.8], [x + .5 + L, -d*.3 + L*Math.tan(a)]); }
   else if (rem === 'latigo'){ tail.push([E[0] + flickL*.3, E[1] + .08], [E[0] + flickL*.7, E[1] + flickL*.3], [E[0] + flickL*1.1, E[1] + flickL*rf(rc, .55, .8)]); }
   else if (rem === 'barrido'){ const d = rf(rc, 1.8, 2.6), x = E[0], X0 = Math.min(...entry.map(p => p[0])), back = Math.max(2, (x - X0)*rf(rc, .7, 1.05));
     // lazo bajo cuyo regreso barre largo por debajo del nombre y remonta al final (subrayado de muñeca, nunca recto)
@@ -1881,7 +1922,9 @@ function gestOf3(spec, tokens, cplx){
     tail.push([x + .35, E[1] - .1], [x + .45, -d*.6], [x + .18, -d], [x - .35, -d*.92], [x - back*.45, yb - .12], [x - back, yb + .05], [x - back - rf(rc, .8, 1.6), yb + rf(rc, .25, .55)]); }
   if (rem !== 'seco') used.push(rem);
   // ---- trazo principal ----
-  const strokes = [{ c: entry.concat(body.pts, tail), kind: 'main' }];
+  const strokes = segsExtra.length
+    ? [{ c: entry.concat(body.pts), kind: 'main' }, ...segsExtra.map((sg, i) => ({ c: i === segsExtra.length - 1 ? sg.concat(tail) : sg, kind: 'main' }))]
+    : [{ c: entry.concat(body.pts, tail), kind: 'main' }];
   for (const e of extras) strokes.push(e);
   const xs = [], ys = []; for (const s of strokes) for (const p of s.c){ xs.push(p[0]); ys.push(p[1]); }
   const X0 = Math.min(...xs), X1 = Math.max(...xs), Y0 = Math.min(...ys);
@@ -1889,7 +1932,7 @@ function gestOf3(spec, tokens, cplx){
     strokes.push({ c: [[x0, y0], [(x0*2 + x1)/3, (y0*2 + y1)/3 + .03], [(x0 + x1*2)/3, (y0 + y1*2)/3 + .02], [x1, y1]], kind: 'tajo', keep: true }); }
   // guion suelto a media altura tras el final (muy frecuente en las referencias) o rayita + punto bajo el cuerpo
   if (!spec.one && AJ.rub !== false){ const r = rd();
-    if (r < .3 && rem !== 'barrido'){ const gx = Math.max(E[0], ...tail.map(p => p[0]).slice(-1)) + rf(rc, .4, .8), gy = rf(rc, .3, .7), L = rf(rc, .8, 1.4);
+    if (r < (V >= 4 ? .22 : .3) && rem !== 'barrido'){ const gx = Math.max(E[0], ...tail.map(p => p[0]).slice(-1)) + rf(rc, .4, .8), gy = rf(rc, .3, .7), L = rf(rc, .8, 1.4);
       strokes.push({ c: [[gx, gy], [gx + L*.5, gy + .05], [gx + L, gy + .02]], kind: 'guion', keep: true }); used.push('guion'); }
     else if (r < .5 && topo !== 'tajo'){ const mx = bx0 + (body.x - bx0)*rf(rc, .25, .55), my = -rf(rc, .9, 1.3), Ld = rf(rc, .6, .9), ad = rf(rc, .2, .45);
       strokes.push({ c: [[mx, my], [mx + Ld*.5, my + Ld*.5*Math.tan(ad) + .02], [mx + Ld, my + Ld*Math.tan(ad)]], kind: 'raya', keep: true });
@@ -1905,7 +1948,7 @@ function gestOf3(spec, tokens, cplx){
   else geom.relax = relaxStraights(geom, geom.fit.s);
   refit(geom);
   geom.used = used; geom.mode = libre ? 'libre' : 'gesto'; geom.topo = topo; geom.form = { mode: geom.mode, words: [] };
-  geom.meta = { lifts: hd.filter(s => !s.dot).length, U: 1, capH: Hc, flPen: 0, fallback: false, text: false, capsOnly: false, stacked: false, plan: 'inicial', joined: true, intent: libre ? 'libre' : 'gesto', topo, v: 3, body: 'apretado', rem };
+  geom.meta = { lifts: hd.filter(s => !s.dot).length, U: 1, capH: Hc, flPen: 0, fallback: false, text: false, capsOnly: false, stacked: false, plan: 'inicial', joined: true, intent: libre ? 'libre' : 'gesto', topo, v: V, body: legBody && used.includes('letras') ? 'letras' : 'apretado', rem };
   geom.q = quality(geom);
   // complejidad mínima: vueltas totales del trazo (∑|giro|/2π). Un garabato simple (≤ 5 vueltas) se castiga fuerte.
   let turn = 0; for (const st of geom.strokes){ const P = st.pts; for (let i = 4; i < P.length - 4; i += 4){ const a = Math.atan2(P[i][1] - P[i-4][1], P[i][0] - P[i-4][0]), b = Math.atan2(P[i+4][1] - P[i][1], P[i+4][0] - P[i][0]); let d = b - a; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; turn += Math.abs(d); } }
@@ -2467,7 +2510,7 @@ function roundCusps(P, U, step){
 const RECTA = { Lmin: 1.5, dMax: .45 };
 // (2026-12-10 ronda 4) anti-«mordidas»: ganchitos al final del trazo y giros más cerrados que la punta de la pluma
 function trimHooks(P, U, step){
-  const n = P.length, a = Math.round(U*.3/step), b = Math.round(U*.12/step); if (n < a*4 || b < 2) return { P, c: 0 };
+  const n = P.length, a = Math.round(U*.3/step), b = Math.round(U*.12/step); if (n < a*2.5 || b < 2) return { P, c: 0 };
   let c = 0, Q = P;
   const ang = (p, q, r, t) => { const ux = q[0]-p[0], uy = q[1]-p[1], vx = t[0]-r[0], vy = t[1]-r[1]; const L = Math.hypot(ux, uy)*Math.hypot(vx, vy) || 1; return Math.acos(clamp((ux*vx + uy*vy)/L, -1, 1)); };
   const m = Q.length; if (ang(Q[m-1-a], Q[m-1-b], Q[m-1-b], Q[m-1]) > .96){ Q = Q.slice(0, m - b + 1); c++; }
@@ -3090,7 +3133,7 @@ function newSlots(){
   // (2026-12-10) tipo de firma: Mixta = 6 de texto, 4 de inicial + gesto y 2 de rúbrica libre; o todo de un tipo
   const mix = state.mix || 'mixta', intent = new Array(SLOT_COUNT).fill(null);
   if (mix === 'gesto' || mix === 'libre') slots.forEach((_, i) => { if (okExpr(i)) intent[i] = mix; });
-  else if (mix === 'mixta'){ const ix = slots.map((_, i) => i).filter(okExpr).sort(() => Math.random() - .5); ix.slice(0, 4).forEach(i => { intent[i] = 'gesto'; }); ix.slice(4, 6).forEach(i => { intent[i] = 'libre'; }); }
+  else if (mix === 'mixta'){ const ix = slots.map((_, i) => i).filter(okExpr).sort(() => Math.random() - .5); ix.slice(0, 4).forEach(i => { intent[i] = 'gesto'; }); ix.slice(4, 7).forEach(i => { intent[i] = 'libre'; }); }   // (ronda 5) 7 de 12 ≈ 60 % autógrafos
   const okTxt = i => okExpr(i) && !intent[i];
   const exprIdx = new Set(slots.map((_, i) => i).filter(okTxt).sort(() => Math.random() - .5).slice(0, mix === 'mixta' ? 1 + ((Math.random()*2)|0) : EXPR_SLOTS - 1 + ((Math.random()*3)|0)));
   // (2026-12-08) variedad pedida por el usuario: una casilla por tanda es SOLO INICIALES o INICIAL + GARABATO (antes 0.8 % y 2 %)
@@ -3192,7 +3235,7 @@ function slotRanker(fresh){
     // mano distinta); si alguna sale mejor según el puntaje, se queda esa
     mutants(best){ return [.05, .09].map(a => ({ ...best.sp, vPrev: [...(best.sp.vPrev || []), ...(best.sp.vAmt ? [[best.sp.vAmt, best.sp.vSeed]] : [])], vAmt: a, vSeed: randSeed() })); },
     extra(group){ const fam = group[0].family, F = FAMILIES[fam], out = [];
-      if (group.intent){ const tops = group.intent === 'libre' ? ['huevo', 'trenza', 'lanza'] : ['huevo', 'capital', 'lanza', 'tajo'], free = tops.filter(t => (modeN[(group.intent === 'libre' ? 'libre:' : 'gesto:') + t] || 0) < (state.mix === 'mixta' ? 2 : 4));
+      if (group.intent){ const tops = group.intent === 'libre' ? ['huevo', 'trenza', 'lanza', 'arco', 'gota', 'guirnalda'] : ['huevo', 'capital', 'lanza', 'tajo', 'arco', 'gota'], free = tops.filter(t => (modeN[(group.intent === 'libre' ? 'libre:' : 'gesto:') + t] || 0) < (state.mix === 'mixta' ? 2 : 4));
         for (let q = 0; q < 4; q++) out.push({ seed: randSeed(), family: fam, intent: group.intent, v: GESTO_V, ...(free.length ? { topo: free[(Math.random()*free.length)|0] } : {}) });
         return out; }
       const ms = (F.mono || F.text || F.hershey ? [] : ['apellido', 'inicialApellido', 'completo', 'nombreGarabato', 'abreviada']).filter(m => (modeN[MODE_CLASS[m] || m] || 0) < modeCap), fs = Object.keys(F.fl || {}).filter(k => k !== 'espiral' && k !== 'ocho' && (flN[k] || 0) < 2 && (FL_AES[k] ?? 1) >= .8);
