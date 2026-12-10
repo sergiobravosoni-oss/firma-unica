@@ -8,7 +8,7 @@
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://firma-unica.pages.dev/">
 <meta name="theme-color" content="#2042c9">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -466,6 +466,73 @@ html{scroll-padding-top:84px}
 #vars.busy .card:not(.skel){opacity:.6}
 @media (max-width:640px){.sw button{width:40px;height:40px}#bgs .chip,.vchip{min-height:40px}#cplx{height:40px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.grid .card.in,.sty,.vchip,.panelx{animation:none!important;filter:none!important}}
+
+/* ===== UI ronda 6: página blanca, profesional; panel compacto fijo arriba al explorar ===== */
+:root{color-scheme:light;--bg:#fff;--band:#fff;--surface:#fff;--ink:#11131a;--muted:#5c6375;--line:#e4e7ef;--blue:#2042c9;--blue-ink:#1834a6;--blue-soft:#eef2ff}
+body{background:#fff;color:var(--ink)}
+header.site{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)}
+.studio.hero{background:#fff;border:0}
+.studio.hero .wrap{padding-block:clamp(26px,4vw,52px) 6px}
+.studio.hero h1{font-size:clamp(30px,4.2vw,48px);line-height:1.06;letter-spacing:-.03em;margin:0 0 12px;font-weight:800}
+.studio.hero .lead{font-size:clamp(15.5px,1.5vw,18px);line-height:1.55;color:var(--muted);max-width:64ch;margin:0}
+.trust{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;padding:0;margin:16px 0 0;font-size:14px;color:var(--muted)}
+.trust li{display:inline-flex;align-items:center;gap:8px}
+.trust li::before{content:'';width:16px;height:16px;border-radius:50%;background:var(--blue-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12.5 4 4 8-9' fill='none' stroke='%232042c9' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/11px no-repeat}
+.dockbox{position:relative}
+.dock{position:relative;z-index:25;background:#fff}
+.dock>.wrap{padding-block:14px 20px}
+.dock .namebar input{border-color:var(--line);box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.dock .vari{background:#fafbfd;border-color:var(--line)}
+.dock .stylepick{margin-top:18px}
+.dock .sty{background:#fff;border-color:var(--line)}
+.sty-prev{height:54px;margin-bottom:6px}.sty-prev img{height:46px}
+.sty-desc{display:none}
+.dock .opts{margin-top:14px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.sechead h2{font-size:22px;letter-spacing:-.015em}
+.card{border-color:var(--line)}
+/* panel compacto: aparece fijo bajo el encabezado cuando el panel completo ya salió de la vista */
+.dock.stuck{position:fixed;left:0;right:0;top:var(--hdr,61px);background:rgba(255,255,255,.95);-webkit-backdrop-filter:saturate(170%) blur(16px);backdrop-filter:saturate(170%) blur(16px);border-bottom:1px solid var(--line);box-shadow:0 12px 28px -22px rgba(15,23,42,.5);animation:dockin .28s var(--soft);transition:transform .28s var(--soft),opacity .2s}
+@keyframes dockin{from{transform:translateY(-14px);opacity:0}}
+.dock.stuck.away{transform:translateY(-115%);opacity:0;pointer-events:none}
+.dock.stuck>.wrap{display:grid;grid-template-columns:minmax(220px,330px) minmax(0,1fr);grid-template-areas:"name sty" "opts opts";gap:8px 18px;align-items:center;padding-block:8px 9px}
+.dock.stuck .vari,.dock.stuck .sp-head,.dock.stuck .opts>.k,.dock.stuck .sty-prev,.dock.stuck .sty-desc,.dock.stuck .sty-check{display:none}
+.dock.stuck .namebar{grid-area:name;flex-wrap:nowrap;gap:8px;margin:0}
+.dock.stuck .namebar input{height:38px;min-height:0;font-size:15px;padding:0 12px;min-width:0;flex:1 1 auto;border-radius:10px}
+.dock.stuck .cta{flex:0 0 auto;height:38px;min-height:0;padding:0 14px;font-size:14px;border-radius:10px;gap:6px}
+.dock.stuck .cta svg{width:30px;height:16px}
+.dock.stuck .stylepick{grid-area:sty;min-width:0;margin:0}
+.dock.stuck .styles{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none;padding:3px 2px;mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.dock.stuck .sty{flex:0 0 auto;display:inline-flex;align-items:center;padding:6px 13px;border-radius:999px;min-height:0;height:auto;animation:none;transform:none;box-shadow:none}
+.dock.stuck .sty:hover{transform:none;box-shadow:none}
+.dock.stuck .sty.on{background:var(--acc,var(--blue));border-color:var(--acc,var(--blue));color:#fff;box-shadow:none}
+.dock.stuck .sty-name{font-size:13.5px;padding:0;color:inherit;white-space:nowrap}
+.dock.stuck .opts{grid-area:opts;margin:0;padding:0;border:0;box-shadow:none;background:transparent;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:18px;align-items:center;scrollbar-width:none}
+.dock.stuck .opts::-webkit-scrollbar,.dock.stuck .styles::-webkit-scrollbar{display:none}
+.dock.stuck .opts .line{flex-wrap:nowrap;gap:14px;flex:0 0 auto}
+.dock.stuck .sw{flex-wrap:nowrap;gap:6px}.dock.stuck .sw button{width:22px;height:22px}
+.dock.stuck .chips{flex-wrap:nowrap;gap:6px}.dock.stuck .chips button{padding:3px 10px;font-size:13px;min-height:0;height:28px}
+.dock.stuck .ctl{white-space:nowrap;font-size:13.5px}.dock.stuck .ctl select{min-height:30px;padding:2px 6px;font-size:13.5px}
+.dock.stuck .chk{white-space:nowrap;font-size:13.5px}
+/* en la barra compacta: tinta, complejidad y tipo primero; el fondo después; exportar se queda en el panel completo */
+.dock.stuck .opts .line{display:contents}
+.dock.stuck #inks{order:1}.dock.stuck .ctl:has(#cplx){order:2}.dock.stuck .ctl:has(#mix){order:3}.dock.stuck .chk{order:4}.dock.stuck #bgs{order:5}
+.dock.stuck .ctl:has(#wmm){display:none}
+.dock.stuck .opts .line>*{flex:0 0 auto;min-width:max-content}
+.dock.stuck #cplx{flex:0 0 auto;min-width:110px}
+.dock.stuck .opts{padding:3px 3px}
+.dock.stuck #cplx{width:120px}
+.dock.stuck #name{height:38px;font-size:15px}
+.studio.hero h1{font-size:clamp(28px,3.6vw,42px)}
+.studio.hero .wrap{padding-block:clamp(20px,3vw,38px) 4px}
+.sty-prev{height:48px}.sty-prev img{height:40px}
+@media (max-width:760px){
+  .trust{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:13px}
+  .trust li{align-items:flex-start}
+  .dock.stuck>.wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"sty" "opts";gap:6px;padding-block:6px 7px}
+  .dock.stuck .namebar{display:none}
+  .dock.stuck .opts .line:last-of-type label[title^="Ancho"]{display:none}
+}
+@media (prefers-reduced-motion:reduce){.dock.stuck{animation:none;transition:none}}
 </style>
 </head>
 <body>
@@ -491,10 +558,15 @@ html{scroll-padding-top:84px}
   </div>
 </header>
 <main id="main">
-<section class="studio" aria-label="Controles">
+<section class="studio hero" aria-label="Inicio">
   <div class="wrap">
     <h1>Crea tu firma con tu nombre, online y gratis</h1>
     <p class="lead">Escribe tu nombre y este generador de firmas te propone doce ideas de firma elegantes, de trazo fino y continuo. Toca una para editarla.</p>
+    <ul class="trust"><li>Gratis y sin registro</li><li>Tu nombre no sale de tu navegador</li><li>Descarga en PNG y SVG</li><li>Doce ideas en segundos</li></ul>
+  </div>
+</section>
+<div class="dockbox" id="dockBox">
+<div class="dock" id="dock" role="region" aria-label="Controles de la firma"><div class="wrap">
     <div class="namebar">
       <input id="name" type="text" value="Alexa Salinas" placeholder="Tu nombre completo, o solo una inicial" maxlength="40" autocomplete="off" aria-label="Nombre">
       <button class="cta" id="more"><svg aria-hidden="true"><use href="#i-logo"/></svg>Nuevas firmas</button>
@@ -523,8 +595,8 @@ html{scroll-padding-top:84px}
           <select id="dpi" aria-label="Resolución"><option value="300" selected>300 dpi</option><option value="600">600 dpi</option></select></label>
       </div>
     </div>
-  </div>
-</section>
+  </div></div>
+</div>
 <div class="wrap">
   <div id="favWrap" class="panelx favpanel" hidden>
     <div class="sechead"><h2>Mis favoritas <span class="cnt" id="favN2"></span></h2><span class="btns">
@@ -3662,6 +3734,17 @@ $('fams').addEventListener('keydown', e => {
     box.querySelectorAll('button').forEach(sync);
     new MutationObserver(ms => ms.forEach(m => { if (m.type === 'attributes') sync(m.target); else m.addedNodes.forEach(n => n.nodeType === 1 && sync(n)); }))
       .observe(box, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); }); })();
+
+/* (UI ronda 6) panel compacto fijo: el completo se queda en su lugar (su hueco conserva la altura: nada brinca) y, cuando
+   sale de la vista, sus mismos controles pasan a una barra fija bajo el encabezado. Se esconde al llegar a la guía. */
+(() => { const box = $('dockBox'), dock = $('dock'), hdr = document.querySelector('header.site'), info = document.querySelector('.info-sec');
+  if (!box || !dock || !hdr) return; let stuck = false, away = false, raf = 0;
+  const upd = () => { raf = 0; const h = hdr.getBoundingClientRect().height; document.documentElement.style.setProperty('--hdr', h + 'px');
+    const r = box.getBoundingClientRect(), st = r.bottom < h + 8;
+    if (st !== stuck){ stuck = st; if (st) box.style.height = r.height + 'px'; else box.style.height = ''; dock.classList.toggle('stuck', st); }
+    const a = !!info && info.getBoundingClientRect().top < innerHeight*.5; if (a !== away){ away = a; dock.classList.toggle('away', a); } };
+  const ask = () => { if (!raf) raf = requestAnimationFrame(upd); };
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', () => { if (!stuck) box.style.height = ''; ask(); }); upd(); })();
 </script>
 </body>
 </html>
