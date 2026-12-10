@@ -639,9 +639,13 @@ header.site .logo svg{width:52px;height:24px;color:#2042c9}
 .doc-l i{display:block;height:7px;border-radius:5px;background:#eef1f6}
 .doc-l i.s{width:62%}.doc-l i.m{width:80%}
 .doc-sig{position:relative;margin-top:6px}
-#heroCv{display:block;width:100%;aspect-ratio:2/1;height:auto}
-.doc-line{height:0;border-top:1.5px solid #b8bfcd;margin:-12% 4% 0}
-.doc-cap{display:flex;justify-content:space-between;margin:8px 4% 0;font-size:13px;color:#7a8194}
+.doc-sig{position:relative;margin:4px 2% 0}
+.doc-line{position:absolute;left:2%;right:2%;top:69%;height:0;border-top:1.5px solid #c3c9d6}
+.hsig{position:relative;display:block;width:100%;height:auto;overflow:visible}
+.hsig path{fill:none;stroke:#1a2a6c;stroke-width:.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+@media (prefers-reduced-motion:no-preference){.hsig path{stroke-dashoffset:1;animation:hsig 9s cubic-bezier(.45,.05,.4,1) .4s infinite}}
+@keyframes hsig{0%{stroke-dashoffset:1;opacity:1}34%{stroke-dashoffset:0;opacity:1}88%{stroke-dashoffset:0;opacity:1}97%{stroke-dashoffset:0;opacity:0}100%{stroke-dashoffset:1;opacity:0}}
+.doc-cap{display:flex;justify-content:space-between;margin:-4% 4% 0;font-size:13px;color:#7a8194}
 .doc-cap span:first-child{color:#3d4357;font-weight:600;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:980px){.studio.hero .wrap{grid-template-columns:1fr}.hero-demo{display:none}}
 @media (max-width:760px){
@@ -686,6 +690,59 @@ header.site .logo svg{width:52px;height:24px;color:#2042c9}
   .card:not(:hover):not(:focus-within) .qb:not(.on){opacity:0}
   .qb{transition:opacity .18s,background .15s,color .15s}
 }
+
+/* ===== UI ronda 8 (fase 3): mitad de abajo en bloques ===== */
+.info-sec{padding-top:40px}
+.info-sec>.isec{max-width:none}
+.isec{margin-top:clamp(48px,7vw,96px)}
+.isec:first-child{margin-top:clamp(24px,4vw,56px)}
+.info-sec .eyebrow{margin:0 0 8px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+.info-sec .isec h2{font-size:clamp(26px,3vw,38px);line-height:1.12;letter-spacing:-.025em;margin:0 0 12px;font-weight:800}
+.isec .sub{max-width:68ch;font-size:17px;margin:0 0 4px}
+.info-sec .isec h3{font-size:17.5px;margin:14px 0 6px;color:var(--ink);letter-spacing:-.01em}
+.isec .fi{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--blue-soft);color:var(--blue)}
+.isec .fi svg{width:24px;height:24px}
+.info-sec .steps3{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;counter-reset:none}
+.steps3 li{position:relative;border:1px solid var(--line);border-radius:20px;padding:24px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.steps3 .sn{position:absolute;top:18px;right:22px;font-size:46px;line-height:1;font-weight:800;color:#eef1f7;letter-spacing:-.04em}
+.steps3 p,.feat p,.kind p{margin:0;font-size:15.5px;line-height:1.55}
+.feat6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.feat{border:1px solid var(--line);border-radius:20px;padding:24px;background:linear-gradient(180deg,#fff,#fafbfe)}
+.uses4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:28px}
+.use{margin:0;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.use .mock{aspect-ratio:4/3;display:grid;place-items:center;padding:18px;background:linear-gradient(180deg,#f6f8fd,#eef2fa);border-bottom:1px solid var(--line)}
+.use .mock svg{display:block;width:100%;height:auto;max-height:100%;border-radius:6px;box-shadow:0 10px 24px -16px rgba(20,30,80,.5),0 0 0 1px #e1e5ef}
+.use .mock:empty::before{content:'';width:70%;height:60%;border-radius:8px;background:#fff;box-shadow:0 0 0 1px #e1e5ef}
+.use figcaption{padding:14px 18px 16px;display:flex;flex-direction:column;gap:2px}
+.use figcaption b{font-size:16px;color:var(--ink)}
+.use figcaption span{font-size:14px;color:var(--muted)}
+.gal-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+.gal-h h2{margin-bottom:0!important}
+.lnk{font-weight:600;color:var(--blue-ink);text-decoration:none;padding:8px 0}
+.lnk:hover{text-decoration:underline;text-underline-offset:3px}
+.galrow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(240px,1fr);gap:16px;overflow-x:auto;margin:24px calc(-1*max(16px,4vw)) 0;padding:4px max(16px,4vw) 14px;scroll-snap-type:x mandatory;scroll-padding-inline:max(16px,4vw);scrollbar-width:thin}
+.gi{margin:0;scroll-snap-align:start;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff}
+.gi img{display:block;width:100%;height:150px;object-fit:contain;padding:14px 16px;background:#fff}
+.gi figcaption{display:flex;flex-direction:column;padding:10px 16px 14px;border-top:1px solid var(--line);font-size:14px}
+.gi figcaption b{color:var(--ink)}
+.gi figcaption span{color:var(--muted);font-size:13px}
+.kinds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:22px}
+.kind{border-top:2px solid var(--blue-soft);padding-top:12px}
+.info-sec .kind h3{margin:0 0 4px;font-size:15.5px}
+.kind p{font-size:14.5px!important}
+.more-l{margin-top:22px!important}
+.info-sec h2#preguntas{font-size:clamp(26px,3vw,38px);letter-spacing:-.025em;font-weight:800;margin-top:clamp(48px,7vw,96px)}
+.cta-band{margin-top:clamp(48px,7vw,88px)}
+.ctab{display:flex;align-items:center;justify-content:space-between;gap:20px 32px;flex-wrap:wrap;border-radius:28px;padding:clamp(26px,4vw,48px);
+  background:radial-gradient(120% 140% at 100% 0%,#3c5ee8 0%,#2042c9 45%,#16309a 100%);color:#fff;box-shadow:0 30px 60px -36px rgba(32,66,201,.8)}
+.ctab h2{margin:0 0 6px;font-size:clamp(26px,3vw,36px);letter-spacing:-.025em;color:#fff}
+.ctab p{margin:0;color:#dfe6ff;font-size:17px}
+.hbtn.big{background:#fff;color:#1834a6;font-size:17px;padding:14px 22px;box-shadow:0 10px 24px -12px rgba(0,0,0,.45)}
+.hbtn.big:hover{background:#eef2ff}
+.hbtn.big svg{width:40px;height:20px;color:#2042c9}
+@media (max-width:1080px){.uses4{grid-template-columns:repeat(2,minmax(0,1fr))}.kinds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){.info-sec .steps3,.feat6{grid-template-columns:1fr}.feat6{gap:14px}.feat,.steps3 li{padding:20px}}
+@media (max-width:560px){.uses4{grid-template-columns:1fr}.kinds{grid-template-columns:1fr}.galrow{grid-auto-columns:78%}}
 </style>
 </head>
 <body>
@@ -714,7 +771,7 @@ header.site .logo svg{width:52px;height:24px;color:#2042c9}
     <p class="lead">Escribe tu nombre y este generador de firmas te propone doce ideas de firma elegantes, de trazo fino y continuo. Toca una para editarla.</p>
     <ul class="trust"><li>Gratis y sin registro</li><li>Tu nombre no sale de tu navegador</li><li>Descarga en PNG y SVG</li><li>Doce ideas en segundos</li></ul>
    </div>
-   <figure class="hero-demo" aria-hidden="true"><div class="doc"><div class="doc-top"><span class="doc-t"></span><span class="doc-pill">Dibujada con tu nombre</span></div><div class="doc-l"><i></i><i></i><i class="s"></i></div><div class="doc-l"><i></i><i class="m"></i></div><div class="doc-sig"><canvas id="heroCv" width="760" height="380"></canvas></div><div class="doc-line"></div><div class="doc-cap"><span id="heroName">Alexa Salinas</span><span>Firma</span></div></div></figure>
+   <figure class="hero-demo" aria-hidden="true"><div class="doc"><div class="doc-top"><span class="doc-t"></span><span class="doc-pill">Dibujada con tu nombre</span></div><div class="doc-l"><i></i><i></i><i class="s"></i></div><div class="doc-l"><i></i><i class="m"></i></div><div class="doc-sig"><span class="doc-line"></span><svg class="hsig" viewBox="0 0 52 29.816" role="presentation"><g transform="translate(1 1) translate(-9.530 -3.680)"><path pathLength="1" d="M18.353 20.713C18.063 20.708 17.121 20.688 16.613 20.686C16.105 20.684 15.743 20.689 15.308 20.702C14.873 20.715 14.426 20.736 14.004 20.764C13.582 20.793 13.196 20.826 12.776 20.872C12.356 20.919 11.864 20.982 11.482 21.043C11.100 21.104 10.722 21.187 10.486 21.240C10.250 21.293 10.183 21.322 10.068 21.360C9.953 21.398 9.864 21.436 9.799 21.467C9.734 21.498 9.713 21.514 9.677 21.546C9.641 21.577 9.609 21.603 9.584 21.657C9.560 21.710 9.532 21.807 9.530 21.864C9.528 21.922 9.550 21.960 9.571 22.002C9.593 22.044 9.602 22.075 9.659 22.117C9.716 22.159 9.776 22.209 9.911 22.256C10.047 22.303 10.248 22.358 10.473 22.399C10.698 22.441 10.950 22.477 11.263 22.508C11.576 22.538 11.950 22.565 12.348 22.584C12.746 22.603 13.242 22.616 13.653 22.619C14.064 22.623 14.511 22.612 14.813 22.603C15.114 22.593 15.245 22.581 15.460 22.562C15.674 22.542 15.899 22.516 16.099 22.485C16.298 22.453 16.484 22.416 16.657 22.375C16.830 22.334 16.978 22.292 17.135 22.239C17.291 22.187 17.446 22.128 17.597 22.062C17.748 21.995 17.897 21.921 18.041 21.841C18.185 21.760 18.327 21.673 18.462 21.578C18.597 21.483 18.704 21.407 18.851 21.272C18.998 21.138 19.191 20.948 19.346 20.771C19.502 20.593 19.632 20.424 19.782 20.210C19.932 19.995 19.979 19.943 20.248 19.485C20.517 19.027 21.095 17.974 21.396 17.463C21.697 16.952 21.823 16.759 22.052 16.418C22.281 16.078 22.376 15.937 22.770 15.417C23.164 14.898 24.020 13.833 24.418 13.302C24.816 12.771 24.756 12.861 25.159 12.233C25.562 11.605 26.393 10.263 26.837 9.533C27.282 8.803 27.512 8.408 27.824 7.853C28.136 7.298 28.370 6.866 28.709 6.203C29.049 5.540 29.643 4.289 29.858 3.875C30.074 3.460 29.956 3.749 30.002 3.717C30.048 3.684 30.102 3.680 30.133 3.680C30.164 3.680 30.173 3.690 30.189 3.719C30.206 3.747 30.233 3.782 30.234 3.851C30.235 3.920 30.482 3.187 30.197 4.135C29.912 5.083 28.945 8.150 28.523 9.537C28.102 10.925 27.941 11.482 27.666 12.460C27.390 13.437 27.229 14.019 26.870 15.400C26.510 16.781 25.746 19.820 25.509 20.746C25.272 21.671 25.475 20.888 25.447 20.954C25.419 21.019 25.377 21.098 25.339 21.139C25.301 21.180 25.247 21.195 25.217 21.199C25.187 21.203 25.177 21.191 25.159 21.163C25.141 21.135 25.117 21.079 25.106 21.034C25.096 20.988 25.073 21.118 25.095 20.891C25.117 20.664 25.205 20.021 25.238 19.674C25.271 19.328 25.285 19.039 25.293 18.812C25.300 18.584 25.295 18.476 25.285 18.309C25.275 18.141 25.264 17.985 25.232 17.809C25.200 17.633 25.150 17.422 25.092 17.253C25.034 17.085 24.958 16.933 24.884 16.798C24.810 16.662 24.791 16.629 24.646 16.439C24.501 16.250 24.143 15.829 24.013 15.658C23.883 15.486 23.903 15.485 23.865 15.410C23.827 15.335 23.806 15.290 23.786 15.209C23.765 15.127 23.745 15.007 23.742 14.923C23.738 14.840 23.743 14.788 23.765 14.707C23.787 14.627 23.825 14.522 23.874 14.440C23.922 14.358 23.966 14.294 24.055 14.215C24.144 14.135 24.260 14.042 24.408 13.962C24.555 13.882 24.747 13.799 24.941 13.735C25.135 13.670 25.360 13.615 25.573 13.574C25.786 13.533 25.991 13.506 26.220 13.488C26.448 13.470 26.691 13.461 26.944 13.465C27.198 13.470 27.488 13.488 27.740 13.514C27.992 13.541 28.232 13.577 28.457 13.622C28.682 13.668 28.916 13.731 29.089 13.786C29.261 13.840 29.373 13.890 29.492 13.948C29.611 14.007 29.707 14.062 29.802 14.136C29.896 14.210 29.993 14.306 30.057 14.391C30.122 14.477 30.159 14.570 30.188 14.649C30.217 14.727 30.225 14.778 30.229 14.862C30.233 14.946 30.232 15.045 30.212 15.151C30.192 15.257 30.167 15.352 30.110 15.498C30.053 15.644 29.910 15.914 29.869 16.025C29.829 16.137 29.857 16.137 29.865 16.167C29.873 16.198 29.897 16.205 29.918 16.210C29.938 16.215 29.956 16.215 29.987 16.199C30.018 16.182 30.054 16.165 30.104 16.114C30.154 16.062 30.191 16.029 30.290 15.892C30.388 15.754 30.526 15.555 30.694 15.290C30.862 15.025 31.168 14.486 31.298 14.301C31.429 14.115 31.434 14.199 31.475 14.178C31.517 14.156 31.524 14.167 31.547 14.170C31.569 14.174 31.589 14.173 31.612 14.198C31.636 14.222 31.673 14.262 31.687 14.318C31.702 14.374 31.718 14.330 31.699 14.534C31.680 14.738 31.618 15.280 31.573 15.541C31.528 15.803 31.481 15.943 31.429 16.103C31.376 16.263 31.316 16.384 31.255 16.501C31.194 16.619 31.131 16.725 31.063 16.808C30.995 16.891 30.935 16.944 30.848 17.001C30.762 17.058 30.492 17.157 30.545 17.149C30.598 17.141 31.019 17.006 31.166 16.953C31.313 16.900 31.325 16.893 31.428 16.830C31.531 16.768 31.661 16.678 31.782 16.578C31.903 16.478 31.815 16.593 32.154 16.232C32.493 15.872 33.527 14.749 33.816 14.412C34.106 14.076 33.881 14.269 33.891 14.211C33.901 14.154 33.886 14.102 33.876 14.069C33.866 14.036 33.862 14.030 33.833 14.011C33.804 13.992 33.749 13.964 33.703 13.954C33.657 13.944 33.594 13.949 33.558 13.953C33.523 13.958 33.541 13.946 33.492 13.981C33.444 14.016 33.360 14.069 33.269 14.165C33.179 14.261 33.053 14.410 32.947 14.557C32.842 14.704 32.730 14.877 32.636 15.046C32.542 15.214 32.454 15.401 32.384 15.568C32.313 15.735 32.258 15.896 32.214 16.046C32.171 16.197 32.138 16.340 32.120 16.471C32.103 16.602 32.103 16.749 32.110 16.832C32.116 16.915 32.136 16.926 32.159 16.968C32.182 17.009 32.200 17.047 32.247 17.082C32.294 17.117 32.383 17.161 32.439 17.177C32.495 17.194 32.536 17.185 32.583 17.179C32.630 17.172 32.650 17.180 32.722 17.137C32.793 17.094 32.915 17.011 33.011 16.921C33.107 16.831 33.197 16.730 33.300 16.596C33.403 16.463 33.515 16.304 33.630 16.120C33.745 15.935 33.872 15.714 33.988 15.489C34.104 15.263 34.246 14.914 34.325 14.766C34.404 14.618 34.432 14.619 34.459 14.601C34.487 14.582 34.489 14.624 34.489 14.657C34.489 14.690 34.538 14.596 34.460 14.798C34.381 15.000 34.114 15.623 34.019 15.871C33.924 16.119 33.923 16.158 33.890 16.286C33.856 16.415 33.830 16.570 33.818 16.641C33.806 16.713 33.809 16.679 33.818 16.714C33.827 16.748 33.844 16.809 33.870 16.849C33.895 16.889 33.929 16.930 33.969 16.952C34.008 16.975 34.061 16.985 34.107 16.986C34.154 16.986 34.188 16.991 34.249 16.957C34.310 16.923 34.357 16.900 34.475 16.779C34.592 16.659 34.777 16.450 34.953 16.235C35.129 16.020 35.321 15.770 35.529 15.488C35.737 15.207 35.921 14.966 36.203 14.544C36.486 14.123 36.983 13.350 37.225 12.960C37.467 12.570 37.523 12.448 37.655 12.203C37.788 11.959 37.899 11.744 38.019 11.494C38.140 11.243 38.270 10.957 38.378 10.701C38.485 10.445 38.577 10.207 38.665 9.956C38.753 9.706 38.837 9.440 38.905 9.196C38.973 8.952 39.036 8.680 39.073 8.491C39.110 8.301 39.125 8.167 39.128 8.060C39.131 7.952 39.120 7.910 39.091 7.847C39.062 7.785 38.989 7.715 38.955 7.683C38.921 7.651 38.924 7.660 38.889 7.654C38.855 7.647 38.804 7.634 38.746 7.645C38.689 7.657 38.615 7.677 38.545 7.723C38.476 7.768 38.412 7.828 38.331 7.917C38.251 8.007 38.155 8.132 38.063 8.259C37.972 8.387 37.935 8.422 37.783 8.683C37.631 8.944 37.356 9.414 37.152 9.825C36.949 10.236 36.713 10.794 36.564 11.150C36.415 11.507 36.359 11.681 36.259 11.966C36.159 12.250 36.111 12.362 35.962 12.860C35.813 13.358 35.503 14.451 35.366 14.952C35.228 15.453 35.198 15.608 35.139 15.867C35.080 16.126 35.036 16.352 35.010 16.507C34.984 16.662 34.978 16.713 34.983 16.795C34.988 16.878 35.004 16.944 35.039 17.003C35.073 17.062 35.131 17.122 35.192 17.151C35.253 17.181 35.335 17.188 35.404 17.180C35.473 17.172 35.515 17.163 35.606 17.105C35.697 17.048 35.840 16.934 35.948 16.837C36.055 16.740 36.147 16.642 36.250 16.525C36.354 16.407 36.448 16.295 36.569 16.130C36.690 15.964 36.828 15.764 36.976 15.530C37.125 15.295 37.366 14.875 37.462 14.722C37.557 14.568 37.517 14.641 37.552 14.609C37.587 14.576 37.638 14.538 37.669 14.526C37.700 14.513 37.721 14.524 37.738 14.535C37.756 14.547 37.772 14.550 37.774 14.595C37.777 14.641 37.841 14.573 37.754 14.809C37.668 15.046 37.373 15.711 37.258 16.016C37.142 16.321 37.097 16.523 37.062 16.638C37.028 16.754 37.047 16.675 37.051 16.710C37.055 16.745 37.067 16.806 37.087 16.849C37.107 16.892 37.145 16.941 37.169 16.967C37.193 16.992 37.209 16.994 37.231 17.003C37.253 17.012 37.266 17.019 37.301 17.018C37.337 17.017 37.408 17.005 37.444 16.997C37.479 16.990 37.484 16.995 37.512 16.973C37.540 16.952 37.557 16.948 37.614 16.871C37.671 16.793 37.758 16.689 37.854 16.509C37.951 16.328 38.114 15.936 38.193 15.787C38.271 15.638 38.281 15.652 38.325 15.615C38.369 15.579 38.400 15.569 38.458 15.565C38.516 15.561 38.615 15.596 38.673 15.593C38.731 15.589 38.724 15.628 38.806 15.545C38.887 15.461 39.080 15.179 39.160 15.091C39.240 15.004 39.241 15.035 39.285 15.019C39.329 15.002 39.379 14.992 39.426 14.992C39.473 14.993 39.515 14.995 39.567 15.022C39.619 15.049 39.697 15.111 39.737 15.154C39.778 15.196 39.769 15.165 39.812 15.277C39.855 15.389 39.952 15.715 39.997 15.826C40.043 15.937 40.039 15.902 40.084 15.942C40.128 15.981 40.209 16.036 40.262 16.063C40.316 16.089 40.355 16.093 40.402 16.098C40.450 16.104 40.442 16.123 40.547 16.097C40.651 16.071 40.913 15.971 41.030 15.942C41.146 15.913 41.174 15.920 41.246 15.923C41.317 15.925 41.334 15.918 41.459 15.958C41.585 15.999 41.863 16.125 42.001 16.165C42.139 16.205 42.204 16.199 42.288 16.200C42.371 16.200 42.386 16.197 42.503 16.168C42.620 16.139 42.872 16.045 42.989 16.026C43.106 16.007 43.146 16.039 43.203 16.055C43.260 16.070 43.293 16.092 43.333 16.118C43.373 16.144 43.390 16.147 43.442 16.213C43.493 16.279 43.583 16.439 43.641 16.515C43.700 16.591 43.692 16.607 43.793 16.669C43.895 16.732 44.155 16.837 44.250 16.888C44.345 16.939 44.330 16.943 44.364 16.976C44.398 17.010 44.429 17.049 44.453 17.090C44.478 17.131 44.496 17.165 44.512 17.222C44.528 17.280 44.542 17.364 44.549 17.436C44.556 17.508 44.567 17.485 44.552 17.654C44.537 17.822 44.510 18.136 44.457 18.445C44.403 18.754 44.330 19.098 44.230 19.509C44.131 19.920 43.998 20.423 43.860 20.911C43.722 21.399 43.565 21.921 43.401 22.439C43.236 22.957 43.048 23.519 42.872 24.021C42.695 24.522 42.523 24.987 42.343 25.449C42.163 25.910 41.969 26.380 41.792 26.790C41.615 27.201 41.455 27.553 41.283 27.913C41.111 28.273 40.932 28.630 40.763 28.950C40.593 29.270 40.426 29.566 40.263 29.834C40.100 30.102 39.933 30.355 39.784 30.560C39.634 30.764 39.472 30.945 39.367 31.062C39.262 31.178 39.219 31.204 39.153 31.258C39.088 31.311 39.038 31.347 38.975 31.382C38.912 31.417 38.834 31.451 38.777 31.470C38.720 31.489 38.682 31.494 38.635 31.496C38.587 31.499 38.537 31.495 38.490 31.486C38.443 31.477 38.396 31.462 38.353 31.441C38.310 31.421 38.268 31.394 38.231 31.364C38.194 31.333 38.175 31.330 38.132 31.258C38.088 31.187 38.011 31.061 37.970 30.936C37.930 30.811 37.902 30.677 37.889 30.509C37.876 30.342 37.878 30.122 37.892 29.930C37.907 29.738 37.932 29.569 37.975 29.356C38.018 29.143 38.079 28.896 38.150 28.652C38.221 28.409 38.306 28.156 38.402 27.896C38.499 27.635 38.505 27.576 38.730 27.090C38.955 26.603 39.518 25.443 39.754 24.976C39.990 24.508 40.016 24.500 40.148 24.287C40.280 24.074 40.404 23.885 40.544 23.695C40.684 23.505 40.842 23.310 40.989 23.146C41.136 22.981 41.264 22.851 41.427 22.706C41.590 22.561 41.779 22.409 41.965 22.277C42.150 22.146 42.388 22.007 42.538 21.918C42.689 21.830 42.734 21.798 42.868 21.745C43.002 21.692 43.160 21.643 43.344 21.600C43.527 21.557 43.747 21.517 43.969 21.486C44.191 21.456 44.343 21.434 44.675 21.417C45.007 21.400 45.276 21.380 45.961 21.384C46.647 21.387 48.098 21.431 48.788 21.439C49.478 21.448 49.651 21.446 50.101 21.433C50.550 21.421 51.037 21.400 51.487 21.366C51.937 21.333 52.375 21.287 52.801 21.233C53.226 21.179 53.615 21.118 54.039 21.042C54.464 20.967 54.433 20.996 55.348 20.780C56.263 20.565 58.833 19.920 59.530 19.748"/></g></svg></div><div class="doc-cap"><span>Alexa Salinas</span><span>Firma</span></div></div></figure>
   </div>
 </section>
 <div class="dockbox" id="dockBox"><span id="generador" class="anchor" aria-hidden="true"></span>
@@ -814,24 +871,45 @@ header.site .logo svg{width:52px;height:24px;color:#2042c9}
 
 
   <section class="info-sec" aria-labelledby="como">
-    <h2 id="como">Cómo crear tu firma online en tres pasos</h2>
-    <ol>
-      <li><strong>Escribe tu nombre</strong> completo, solo el apellido o tus iniciales. El generador de firmas crea al momento doce firmas distintas con tu nombre.</li>
-      <li><strong>Elige un estilo y explora ideas:</strong> firma elegante, ejecutiva, clásica, creativa, artística, rápida, vertical, monograma con tus iniciales o firma legible. Pide «Similares» de la que te guste o ajústala en «Editar» (inclinación, tamaño de la inicial, rúbrica y grosor de pluma).</li>
-      <li><strong>Practica y descarga tu firma:</strong> mira el trazo lento con el orden de cada movimiento, imprime la hoja para calcar en PDF y descarga el diseño en PNG transparente o SVG vectorial a tamaño real.</li>
-    </ol>
-    <h2>Un generador de firmas que dibuja como una mano</h2>
-    <p>Las firmas no salen de una tipografía. Cada una se dibuja como lo haría una mano: trazos suaves y continuos, enlaces entre letras, rúbricas, lazos y monogramas, con un solo grosor fino como el de una pluma de gel. Por eso sirven como modelo real para aprender a hacer tu firma a mano, no solo como imagen.</p>
-    <p>Guarda con la ☆ las firmas que más te gusten y abre «Mis favoritas»: el creador de firmas mezcla sus rasgos (estilo, inclinación, inicial, rúbrica) y te propone nuevas firmas inspiradas en ellas.</p>
-    <h2>Ideas de firmas para cada estilo</h2>
-    <ul>
-      <li><strong>Firma con nombre y apellido:</strong> legible y formal, ideal para contratos, trámites y el trabajo.</li>
-      <li><strong>Inicial y apellido:</strong> la estructura más común en firmas ejecutivas; la mayúscula grande da carácter.</li>
-      <li><strong>Firma elegante con rúbrica:</strong> un remate o subrayado que nace de la última letra sin levantar la pluma.</li>
-      <li><strong>Monograma o iniciales:</strong> corto, rápido de repetir y difícil de confundir.</li>
-      <li><strong>Firma rápida:</strong> pocas letras legibles y una onda final; pensada para firmar muchas veces al día.</li>
-    </ul>
-    <p>Lee la guía <a href="/como-hacer-una-firma">cómo hacer una firma bonita y fácil de repetir</a> o mira <a href="/ideas-de-firmas">ejemplos de firmas con nombres comunes</a>.</p>
+    <div class="isec how">
+      <p class="eyebrow">Cómo funciona</p>
+      <h2 id="como">Crea tu firma online en tres pasos</h2>
+      <ol class="steps3">
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="sn" aria-hidden="true">1</span><h3>Escribe tu nombre</h3><p>Completo, solo el apellido o tus iniciales. El generador de firmas crea al momento doce firmas distintas con tu nombre.</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="sn" aria-hidden="true">2</span><h3>Elige y ajusta</h3><p>Filtra por estilo: elegante, ejecutiva, clásica, creativa, monograma con tus iniciales o legible. Pide «Similares» o ajústala en «Editar».</p></li>
+        <li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="sn" aria-hidden="true">3</span><h3>Descárgala y practícala</h3><p>PNG transparente o SVG vectorial a tamaño real. Mira el trazo lento con el orden de cada movimiento e imprime la hoja para calcar.</p></li>
+      </ol>
+    </div>
+    <div class="isec why">
+      <p class="eyebrow">Por qué es distinto</p>
+      <h2>Un generador de firmas que dibuja como una mano</h2>
+      <p class="sub">Las firmas no salen de una tipografía: cada una se traza con un solo grosor fino, como una pluma de gel, para que sirva de modelo real al practicar tu firma a mano.</p>
+      <div class="feat6">
+        <div class="feat"><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 17c3-1 4-9 7-9s1 8 4 8 3-6 7-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Dibujadas, no tipografías</h3><p>Trazos suaves y continuos, enlaces entre letras, lazos y rúbricas, como los haría una mano.</p></div>
+        <div class="feat"><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Tu nombre no sale de tu navegador</h3><p>Todo se calcula en tu equipo. Sin registro, sin cookies y sin enviar tus datos a ningún servidor.</p></div>
+        <div class="feat"><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 15 15 3l6 6L9 21zM7 11l2 2M10 8l2 2M13 5l2 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Medida real</h3><p>SVG en milímetros y PNG a 300 o 600 dpi, con el ancho que elijas, de 4 a 8 cm.</p></div>
+        <div class="feat"><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Hoja para practicar</h3><p>Trazo lento con el orden de cada movimiento y una hoja en PDF para calcar hasta que te salga igual.</p></div>
+        <div class="feat"><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 15c2-6 5-8 6-5s-2 6 1 6 4-9 7-9 1 7 4 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Un solo trazo</h3><p>Activa «Un solo trazo» y la pluma casi no se levanta: firmas rápidas de repetir.</p></div>
+        <div class="feat"><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h3>Aprende de tus gustos</h3><p>Tus 👍 y tus favoritas guían las siguientes tandas y crean firmas inspiradas en ellas.</p></div>
+      </div>
+    </div>
+    <div class="isec uses">
+      <p class="eyebrow">Dónde usarla</p>
+      <h2>Así se ve tu firma en cada documento</h2>
+      <p class="sub">Con la firma de tu tanda actual. Cambia tu nombre o pide nuevas firmas y las maquetas se actualizan.</p>
+      <div class="uses4">
+        <figure class="use"><div class="mock" data-ctx="contrato"></div><figcaption><b>Contrato</b><span>Sobre la línea de firma, a tamaño real.</span></figcaption></figure>
+        <figure class="use"><div class="mock" data-ctx="correo"></div><figcaption><b>Correo</b><span>Al pie de tus mensajes, en PNG transparente.</span></figcaption></figure>
+        <figure class="use"><div class="mock" data-ctx="credencial"></div><figcaption><b>Credencial</b><span>Legible aun en espacios pequeños.</span></figcaption></figure>
+        <figure class="use"><div class="mock" data-ctx="cheque"></div><figcaption><b>Documento formal</b><span>Para ver cómo luce antes de practicarla.</span></figcaption></figure>
+      </div>
+    </div>
+    <div class="isec gal">
+      <div class="gal-h"><div><p class="eyebrow">Ideas</p><h2>Ideas de firmas para cada estilo</h2></div><a class="lnk" href="/ideas-de-firmas">Ver más ejemplos <span aria-hidden="true">→</span></a></div>
+      <div class="galrow"><figure class="gi"><img src="/img/ideas/maria-gonzalez.svg" width="480" height="200" loading="lazy" decoding="async" alt="Ejemplo de firma clásica para María González"><figcaption><b>María González</b><span>Clásica · nombre completo</span></figcaption></figure><figure class="gi"><img src="/img/ideas/jose-hernandez.svg" width="480" height="200" loading="lazy" decoding="async" alt="Ejemplo de firma elegante para José Hernández"><figcaption><b>José Hernández</b><span>Elegante · inicial + apellido</span></figcaption></figure><figure class="gi"><img src="/img/ideas/juan-perez.svg" width="480" height="200" loading="lazy" decoding="async" alt="Ejemplo de firma creativa para Juan Pérez"><figcaption><b>Juan Pérez</b><span>Creativa · inicial + apellido</span></figcaption></figure><figure class="gi"><img src="/img/ideas/ana-lopez.svg" width="480" height="200" loading="lazy" decoding="async" alt="Ejemplo de firma rápida para Ana López"><figcaption><b>Ana López</b><span>Rápida · autógrafo</span></figcaption></figure><figure class="gi"><img src="/img/ideas/luis-martinez.svg" width="480" height="200" loading="lazy" decoding="async" alt="Ejemplo de firma artística para Luis Martínez"><figcaption><b>Luis Martínez</b><span>Artística · nombre completo</span></figcaption></figure><figure class="gi"><img src="/img/ideas/carmen-rodriguez.svg" width="480" height="200" loading="lazy" decoding="async" alt="Ejemplo de firma ejecutiva para Carmen Rodríguez"><figcaption><b>Carmen Rodríguez</b><span>Ejecutiva · autógrafo</span></figcaption></figure><figure class="gi"><img src="/img/ideas/carlos-sanchez.svg" width="480" height="200" loading="lazy" decoding="async" alt="Ejemplo de firma elegante para Carlos Sánchez"><figcaption><b>Carlos Sánchez</b><span>Elegante · apellido</span></figcaption></figure><figure class="gi"><img src="/img/ideas/laura-ramirez.svg" width="480" height="200" loading="lazy" decoding="async" alt="Ejemplo de firma creativa para Laura Ramírez"><figcaption><b>Laura Ramírez</b><span>Creativa · apellido</span></figcaption></figure></div>
+      <div class="kinds"><div class="kind"><h3>Firma con nombre y apellido</h3><p>Legible y formal, ideal para contratos, trámites y el trabajo.</p></div><div class="kind"><h3>Inicial y apellido</h3><p>La estructura más común en firmas ejecutivas; la mayúscula grande da carácter.</p></div><div class="kind"><h3>Firma elegante con rúbrica</h3><p>Un remate o subrayado que nace de la última letra sin levantar la pluma.</p></div><div class="kind"><h3>Monograma o iniciales</h3><p>Corto, rápido de repetir y difícil de confundir.</p></div><div class="kind"><h3>Firma rápida</h3><p>Pocas letras legibles y una onda final; pensada para firmar muchas veces al día.</p></div></div>
+      <p class="more-l">Lee la guía <a href="/como-hacer-una-firma">cómo hacer una firma bonita y fácil de repetir</a> o mira <a href="/ideas-de-firmas">ejemplos de firmas con nombres comunes</a>.</p>
+    </div>
     <h2 id="preguntas">Preguntas frecuentes</h2>
     <div class="faqs">
      <div class="fcol">
@@ -846,6 +924,7 @@ header.site .logo svg{width:52px;height:24px;color:#2042c9}
     </div>
     <div class="legal-note" role="note"><p><strong>Aviso:</strong> las firmas que genera este sitio son diseños de referencia sin validez legal. No las uses para imitar la firma de otra persona ni para suplantar a nadie. <a href="/aviso-legal">Aviso legal</a>.</p></div>
   </section>
+  <section class="cta-band" aria-label="Crear mi firma"><div class="ctab"><div><h2>¿Lista tu firma?</h2><p>Escribe tu nombre y prueba otras doce ideas en segundos. Gratis y sin registro.</p></div><a class="hbtn big" href="#generador"><svg aria-hidden="true"><use href="#i-logo"/></svg>Ir al generador</a></div></section>
 </div>
 </main>
 <footer class="sitefoot"><div class="fwrap"><div class="fcols"><div class="fbrand"><a class="logo" href="/" aria-label="HazmeMiFirma, inicio"><svg aria-hidden="true"><use href="#i-logo"/></svg>HazmeMiFirma</a><p>Generador de firmas que dibuja como una mano. Gratis, sin registro y sin enviar tu nombre a ningún servidor.</p></div><nav aria-label="Herramienta"><p class="fh">Herramienta</p><a href="#generador">Crear mi firma</a><a href="/ideas-de-firmas">Ideas de firmas</a></nav><nav aria-label="Aprende"><p class="fh">Aprende</p><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="#preguntas">Preguntas frecuentes</a></nav><nav aria-label="Legal"><p class="fh">Legal</p><a href="/privacidad">Privacidad</a><a href="/aviso-legal">Aviso legal</a></nav></div><div class="fbase"><p>© 2026 HazmeMiFirma</p><p>Son diseños de estilo: para documentos oficiales practica tu firma a mano y úsala siempre igual.</p></div></div></footer>
@@ -3912,26 +3991,17 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') document.que
 (() => { const t = $('resT'), b = $('more2'), n = $('name'); if (!t || !n) return;
   const upd = () => { const v = n.value.trim(); t.textContent = v ? `Ideas para «${v}»` : 'Ideas para tu firma'; };
   n.addEventListener('input', upd); upd(); if (b) b.onclick = () => $('more').click(); })();
-/* portada: una firma real de la tanda actual se dibuja sola sobre el documento; rota entre las mejores 4.
-   Se pausa fuera de la vista y con la pestaña oculta. Sin animación si el sistema pide menos movimiento. */
-(() => { const cv = $('heroCv'), fig = document.querySelector('.hero-demo'), nm = $('heroName'), grid = $('grid'); if (!cv || !fig || !grid) return;
-  let list = [], idx = 0, cur = null, t0 = 0, dur = 1, hold = 0, rid = 0, vis = true;
-  const ink = () => state.ink === LIGHT_INK ? '#1a2a6c' : state.ink;
-  const draw = p => { if (cur) paint(cv, cur.geom, { color: ink(), bg: 'none', mul: state.mul, progress: p, pen: penOf(cur.spec) }); };
-  const shown = () => vis && !document.hidden && getComputedStyle(fig).display !== 'none';
-  const frame = now => { rid = 0; if (!cur || !shown()) return;
-    if (!t0) t0 = now; const t = Math.min(1, (now - t0) / dur), p = t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2; draw(p);
-    if (t < 1) rid = requestAnimationFrame(frame); else hold = setTimeout(next, 4200); };
-  const start = () => { clearTimeout(hold); if (rid) cancelAnimationFrame(rid); rid = 0; if (!cur) return;
-    if (!state.anim || reduced){ draw(1); return; } t0 = 0; dur = clamp(cur.geom.total * .42, 1400, 2900); draw(0); if (shown()) rid = requestAnimationFrame(frame); };
-  const next = () => { if (!list.length) return; idx = (idx + 1) % list.length; cur = list[idx]; start(); };
-  const pick = () => { const ok = state.cards.filter(c => c.geom && !c.geom.text), words = ok.filter(c => ['completo', 'autografo', 'apellido', 'inicialApellido', 'nombreGarabato', 'abreviada'].includes(c.geom.mode)); list = (words.length >= 2 ? words : ok).sort((a, b) => (b.geom.q ? b.geom.q.score : 0) - (a.geom.q ? a.geom.q.score : 0)).slice(0, 4)
-      .map(c => ({ geom: c.geom, spec: c.spec })); idx = 0; cur = list[0] || null; if (nm) nm.textContent = nameEl.value.trim() || 'Tu nombre'; start(); };
-  new MutationObserver(() => { if (grid.getAttribute('aria-busy') === 'false') pick(); }).observe(grid, { attributes: true, attributeFilter: ['aria-busy'] });
-  new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis && cur && !rid) start(); }).observe(fig);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && cur && !rid) start(); });
-  addEventListener('resize', () => { if (cur && !rid) draw(1); });
-  if (grid.getAttribute('aria-busy') === 'false') pick(); })();
+
+
+/* (UI ronda 8, fase 3) maquetas «Dónde usarla» con la mejor firma legible de la tanda actual */
+(() => { const box = document.querySelector('.uses4'), grid = $('grid'); if (!box || !grid) return;
+  const fill = () => { const ok = state.cards.filter(c => c.geom && !c.geom.text);
+    const w = ok.filter(c => ['completo', 'autografo', 'apellido', 'inicialApellido', 'nombreGarabato', 'abreviada'].includes(c.geom.mode));
+    const c = (w.length ? w : ok).slice().sort((a, b) => (b.geom.q ? b.geom.q.score : 0) - (a.geom.q ? a.geom.q.score : 0))[0]; if (!c) return;
+    const ink = state.ink === LIGHT_INK ? '#14161c' : state.ink, nm = nameEl.value.trim();
+    box.querySelectorAll('.mock').forEach(m => { try { m.innerHTML = contextSVG(m.dataset.ctx, c.geom, c.spec, ink, nm); } catch (e){ m.innerHTML = ''; } }); };
+  new MutationObserver(() => { if (grid.getAttribute('aria-busy') === 'false') fill(); }).observe(grid, { attributes: true, attributeFilter: ['aria-busy'] });
+  if (grid.getAttribute('aria-busy') === 'false') fill(); })();
 </script>
 </body>
 </html>
