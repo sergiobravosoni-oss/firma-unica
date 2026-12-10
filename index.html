@@ -1579,7 +1579,7 @@ function buildDrawn(spec, cplx){
      rd  = seed ^ 0x2545f491  decisiones discretas (topología, remate, marcas). NO se empuja: "Similares" conserva la topología.
      rc  = seed ^ 0x9e3779b1  medidas continuas; "Similares" lo empuja (nearStream) para escribir la misma firma otra vez.
    ===================================================================== */
-const GESTO_V = 5;   // v2 = primera versión publicada (6ae2f0d), se conserva para favoritas; v3 = autógrafo complejo
+const GESTO_V = 6;   // v2 = primera versión publicada (6ae2f0d), se conserva para favoritas; v3 = autógrafo complejo
 // columnas abstractas de la rúbrica libre (sin letra): aguja alta, ese alargada, gancho, doble asta
 const LIBRE_COL = {
   aguja: [[.05, .05], [.35, .6], [.5, 1], [.56, .7], [.52, .2], [.5, -.02], [.62, .2], [.9, .38]],
@@ -1832,7 +1832,13 @@ function gestOf3(spec, tokens, cplx){
   const round = ROUND_CAP.includes(initial);
   // ---- topología (rd: no la mueve «Similares») ----
   const V = spec.v | 0;
-  const TOPO = V >= 4
+  const twoW = tk.length > 1 && last.length >= 2, ini2 = twoW ? last[0].c.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase() : '';
+  // (v6) tipos nuevos con inicial: apellido (inicial + apellido corto legible con latigazo), enlace (dos iniciales de un trazo,
+  // sin encimarse), papa (inicial enorme, cuerpo a media altura), subida (todo el autógrafo sube en diagonal)
+  const TOPO = V >= 6 && !libre
+    ? { huevo: round ? 1.1 : 0, capital: .9, lanza: .7, tajo: .35, arco: 'JTFSILYPRZ'.includes(initial) ? 1 : 0, gota: 'LBDHKFIJ'.includes(initial) ? .8 : 0,
+        apellido: twoW && last.length >= 3 ? 1.1 : 0, enlace: twoW && UPPER[ini2] ? .8 : 0, papa: .7, subida: .6 }
+    : V >= 4
     ? (libre ? { huevo: 1.2, trenza: 1, lanza: .9, arco: .9, gota: .8, guirnalda: 1 }
              : { huevo: round ? 1.4 : 0, capital: 1.1, lanza: .8, tajo: .4, arco: 'JTFSILYPRZ'.includes(initial) ? 1.2 : 0, gota: 'LBDHKFIJ'.includes(initial) ? 1 : 0 })   // con inicial: sólo donde se sigue leyendo la letra
     : (libre ? { huevo: 1.3, trenza: 1.2, lanza: 1 } : { huevo: round ? 1.5 : 0, capital: 1.2, lanza: .8, tajo: .45 });
@@ -1876,7 +1882,7 @@ function gestOf3(spec, tokens, cplx){
     bx0 = .4; Hc = H;
   } else {
     // capital rápida (capital/tajo): esqueleto dramático o de UPPER, 3–4.5 alturas, la mitad de su pie bajo la línea
-    Hc = rf(rc, 3.1, 4.4)*(AJ.cap || 1); const D = Hc*rf(rc, .2, .34), Wc = Hc*rf(rc, .32, .44)*('MNWH'.includes(initial) ? 1.25 : 1);
+    Hc = rf(rc, 3.1, 4.4)*(AJ.cap || 1)*(topo === 'papa' ? 1.3 : 1); const D = Hc*rf(rc, .2, .34), Wc = Hc*rf(rc, .32, .44)*('MNWH'.includes(initial) ? 1.25 : 1);
     const G0 = DRAMA_CAP[initial] || UPPER[initial] || UPPER.O; let cap = G0.map(([x, y]) => [x*Wc, y*Hc - D]);
     if (!DRAMA_CAP[initial]) cap = roundTurns(cap, Hc, .05);
     if (G0[0][1] < .55 && rd() < .6){ const s0 = cap[0], L = Hc*rf(rc, .4, .65), w = Math.max(.5, Hc*rf(rc, .08, .12));
@@ -1885,6 +1891,15 @@ function gestOf3(spec, tokens, cplx){
     for (const b of (DRAMA_BAR[initial] || [])) extras.push({ c: b.map(([x, y]) => [x*Wc, y*Hc - D]), kind: 'bar' });
     bx0 = Math.max(...cap.map(p => p[0])) - Wc*rf(rc, .02, .15);
     if (topo === 'tajo') used.push('tajo');
+    if (topo === 'enlace'){   // (v6) segunda inicial más chica, unida de un trazo; se recorre franja por franja para no montarse
+      const H2 = Hc*rf(rc, .62, .75), W2 = H2*rf(rc, .34, .44)*('MNWH'.includes(ini2) ? 1.25 : 1), G2 = DRAMA_CAP[ini2] || UPPER[ini2] || UPPER.O;
+      let c2 = G2.map(([x, y]) => [bx0 + .3 + x*W2, y*H2 - H2*.12]); if (!DRAMA_CAP[ini2]) c2 = roundTurns(c2, H2, .05);
+      const bh = Hc*.1, pm = new Map(); for (const p of entry){ const k = Math.floor(p[1]/bh); pm.set(k, Math.max(pm.has(k) ? pm.get(k) : -Infinity, p[0])); }
+      let sh = 0; for (const p of c2){ const k = Math.floor(p[1]/bh); for (const kk of [k - 1, k, k + 1]) if (pm.has(kk)) sh = Math.max(sh, pm.get(kk) + .35 - p[0]); }
+      c2 = c2.map(p => [p[0] + sh, p[1]]); entry = entry.concat(c2);
+      if (!spec.one) for (const b of (DRAMA_BAR[ini2] || [])) extras.push({ c: b.map(([x, y]) => [bx0 + .3 + sh + x*W2, y*H2 - H2*.12]), kind: 'bar' });
+      bx0 = Math.max(...c2.map(p => p[0])) - W2*.1; used.push('enlace'); }
+    if (topo === 'apellido' || topo === 'papa') bx0 = Math.max(...cap.map(p => p[0])) + (topo === 'papa' ? .15 : .35);
   }
   // ---- cuerpo apretado ----
   const lowTail = c => c.map(x => x.c);
@@ -1894,23 +1909,28 @@ function gestOf3(spec, tokens, cplx){
   if (src.length < 3) src = src.concat(['m', 'e', 'n', 'a'].slice(0, 3 - src.length + 1));
   if (topo === 'trenza'){   // trenza: astas altas alternadas con arcadas (mff, ffff)
     src = src.map((c, i) => i % 2 ? (/[aeiou]/.test(c) ? 'n' : c) : 'l'); }
-  if (topo === 'guirnalda') src = new Array(ri(rd, 8, 12)).fill('n');   // guirnalda (v4): ristra larga de arcadas que se apaga
-  const legBody = V >= 4 && !libre && topo !== 'trenza' && rd() < .35;   // (v4) cuerpo con letras de verdad, compactas
+  if (topo === 'guirnalda') src = new Array(ri(rd, 8, 12)).fill('n');
+  if (topo === 'enlace'){ src = lowTail(last.slice(1)); if (src.length < 3) src = src.concat(['e', 'n', 'a'].slice(0, 3 - src.length)); }   // guirnalda (v4): ristra larga de arcadas que se apaga
+  const legBody = (V >= 4 && !libre && topo !== 'trenza' && rd() < .35) || topo === 'apellido';   // (v4) cuerpo con letras de verdad, compactas
   const bw = rf(rc, .36, .5)*(topo === 'trenza' ? 1.3 : 1)*(F.wid ? clamp(rr(rc, F.wid), .8, 1.15) : 1)*(AJ.scrib ? clamp(1/AJ.scrib, .75, 1.25) : 1);
   const body = tightBody(src, rc, { x0: bx0, a0: rf(rc, .95, 1.15), w: bw, decay: rf(rc, .9, .97), rise, asc: rf(rc, 2.2, 3.2), desc: rf(rc, 2.2, 3.2),
     maxAsc: topo === 'trenza' ? 4 : ri(rd, 1, 2), maxDesc: ri(rd, 0, 1), maxN: topo === 'guirnalda' ? 12 : ri(rd, 5, 8) + (lvl > 2 ? 1 : 0), garland });
   if (topo === 'guirnalda'){ /* decrescendo más marcado: la mano acelera y la ristra se apaga */ }
   let segsExtra = [];
   if (legBody){
-    const bc = first.length >= 3 ? first.slice(1) : tk.length > 1 ? last.map(c => ({ ...c, c: c.c.toLowerCase() })) : first.slice(1);
+    const bc = topo === 'apellido' ? last : first.length >= 3 ? first.slice(1) : tk.length > 1 ? last.map(c => ({ ...c, c: c.c.toLowerCase() })) : first.slice(1);
     const P = { slant: 0, rise: 0, wid: rr(rc, F.wid)*.88, xh: 1, ascK: Math.min(1.6, rr(rc, F.ascK)), descK: Math.min(1.4, rr(rc, F.descK)), cap: F.cap, capW: F.capW, keep: [9, 9],
       decay: Math.max(.94, rr(rc, F.decay)), scribStyle: wpick(rd, F.scrib), scribDec: rf(rc, .84, .93), loops: false, noDots: true, ro: rc, rv: mulberry((spec.seed ^ 0x51ed270b) >>> 0 || 19),
       plan: 'inicial', liftP: 0, termW: { seco: 1 }, one: !!spec.one, lowF: rd() < (F.lowF ?? .75) ? 'allure' : null };
-    let g = null; if (bc.length) try { g = layoutWord({ chars: bc, noCap: true, legible: Math.min(bc.length, ri(rd, 4, 8)), maxTok: 3, isLast: true, term: 'seco', line: false }, rc, P, F, C); } catch (e){ g = null; }
+    let g = null; if (bc.length) try { g = layoutWord(topo === 'apellido'
+      ? { chars: bc, capScale: rf(rc, .68, .8), legible: Math.min(bc.length - 1, ri(rd, 2, 4)), maxTok: 2, isLast: true, term: 'seco', line: false }   // (v6) «Sal~»
+      : { chars: bc, noCap: true, legible: Math.min(bc.length, ri(rd, 4, 8)), maxTok: 3, isLast: true, term: 'seco', line: false }, rc, P, F, C); } catch (e){ g = null; }
     if (g && g.segs.length){ const mx = Math.min(...g.segs.flat().map(p => p[0])), kx = rf(rc, .84, .92);
-      const segs = g.segs.map(sg => sg.map(p => [bx0 + (p[0] - mx)*kx, p[1]]));
+      let segs = g.segs.map(sg => sg.map(p => [bx0 + (p[0] - mx)*kx, p[1]])); if (topo === 'apellido' && spec.one && segs.length > 1) segs = [segs.flat()];   // (v6) un solo trazo de verdad
       body.pts = segs[0]; segsExtra = segs.slice(1); const ls = segs[segs.length - 1]; body.end = ls[ls.length - 1]; body.x = Math.max(...segs.flat().map(p => p[0])); used.push('letras'); }
   }
+  if (topo === 'papa'){   // (v6) cuerpo pequeño a media altura de la inicial enorme
+    const yb = Hc*rf(rc, .28, .36); body.pts = body.pts.map(p => [p[0], p[1] + yb]); segsExtra = segsExtra.map(sg => sg.map(p => [p[0], p[1] + yb])); body.end = [body.end[0], body.end[1] + yb]; }
   // ---- remate de muñeca ----
   // «barrido» queda sólo por spec.rem: con lanza/capital baja forma una bolsa cerrada
   const remW = AJ.rub === false ? { seco: 1 } : V >= 4 ? { efe: 1.3, cola: 1, latigo: .5, dobleEfe: .7, lazoAlto: .7, latigoBajo: .7 } : { efe: 1.4, cola: 1.1, latigo: .55 };
@@ -1956,7 +1976,8 @@ function gestOf3(spec, tokens, cplx){
       strokes.push({ c: [[mx + Ld + .4, my + Ld*Math.tan(ad)*.4], [mx + Ld + .415, my + Ld*Math.tan(ad)*.4 + .008]], dot: true, kind: 'punto' }); used.push('raya'); } }
   // ---- de puntos de control a trazo de mano ----
   const hd = strokes.map(s => s.dot ? s : ({ ...s, c: s.kind === 'main' ? neuro(roundTurns(s.c, 1, .05), rc, { over: .12, sig: .44 }) : s.keep ? neuro(s.c, rc, { over: .05, sig: .4 }) : spline(s.c) }));
-  const shear = p => [p[0] + p[1]*slant, p[1] + p[0]*rise*.3];
+  const rotA = topo === 'subida' ? rf(rc, .2, .32) : 0, cA = Math.cos(rotA), sA = Math.sin(rotA);   // (v6) subida: gira todo, no deforma las letras
+  const shear = rotA ? (p => { const q = [p[0] + p[1]*slant, p[1] + p[0]*rise*.3]; return [q[0]*cA - q[1]*sA, q[0]*sA + q[1]*cA]; }) : (p => [p[0] + p[1]*slant, p[1] + p[0]*rise*.3]);
   const geom = finalize(hd.filter(s => s.c.length >= 2).map(s => ({ ...s, c: s.c.map(shear) })), null, F, spec.seed);
   const kept = hd.filter(s => s.c.length >= 2).map(s => !!s.keep);
   if (kept.length === geom.strokes.length){ const all = geom.strokes, keepS = all.filter((_, i) => kept[i]);
@@ -3225,7 +3246,7 @@ function slotRanker(fresh){
         if ((modeN[cls] || 0) >= mc) v -= 1000; if (fl !== '-' && fl !== 'g:-' && (flN[fl] || 0) >= fc) v -= 1000;
         if (cls === 'caps' && state.mix === 'mixta' && (modeN.caps || 0) >= 1) v -= 1000;   // (ronda 7) una sola de sólo iniciales
         if (it) v -= 5*Math.max(0, (modeN['body:' + (g.meta.body || '-')] || 0) - 2);   // (ronda 7) cuerpos alternados
-        if (it) for (const mk of ['guion', 'raya']) if (g.used.includes(mk) && (modeN['mark:' + mk] || 0) >= 1) v -= 9;   // (ronda 7) el guion suelto no se repite
+        if (it) for (const mk of ['guion', 'raya']) if (g.used.includes(mk) && (modeN['mark:' + mk] || 0) >= 1) v -= 22;   // (ronda 7) el guion suelto no se repite
         if (g.q.score < 72) v -= 120;   // (2026-12-10) piso de calidad: sólo pasa si ninguna candidata de la casilla lo cumple
         // (Art. C11) motivos de descarte: para detectar reglas demasiado estrictas (consola: window.__DESCARTES)
         if (typeof window !== 'undefined'){ const D = window.__DESCARTES || (window.__DESCARTES = { topeModo: 0, topeRubrica: 0, parecida: 0, total: 0 }); D.total++;
@@ -3255,7 +3276,7 @@ function slotRanker(fresh){
     // mano distinta); si alguna sale mejor según el puntaje, se queda esa
     mutants(best){ return [.05, .09].map(a => ({ ...best.sp, vPrev: [...(best.sp.vPrev || []), ...(best.sp.vAmt ? [[best.sp.vAmt, best.sp.vSeed]] : [])], vAmt: a, vSeed: randSeed() })); },
     extra(group){ const fam = group[0].family, F = FAMILIES[fam], out = [];
-      if (group.intent){ const tops = group.intent === 'libre' ? ['huevo', 'trenza', 'lanza', 'arco', 'gota', 'guirnalda'] : ['huevo', 'capital', 'lanza', 'tajo', 'arco', 'gota'], free = tops.filter(t => (modeN['auto:' + t] || 0) < (state.mix === 'mixta' ? 1 : 3));
+      if (group.intent){ const tops = group.intent === 'libre' ? ['huevo', 'trenza', 'lanza', 'arco', 'gota', 'guirnalda'] : ['huevo', 'capital', 'lanza', 'tajo', 'arco', 'gota', 'apellido', 'enlace', 'papa', 'subida'], free = tops.filter(t => (modeN['auto:' + t] || 0) < (state.mix === 'mixta' ? 1 : 3));
         for (let q = 0; q < 4; q++) out.push({ seed: randSeed(), family: fam, intent: group.intent, v: GESTO_V, ...(free.length ? { topo: free[(Math.random()*free.length)|0] } : {}) });
         return out; }
       const ms = (F.mono || F.text || F.hershey ? [] : ['apellido', 'inicialApellido', 'completo', 'nombreGarabato', 'abreviada']).filter(m => (modeN[MODE_CLASS[m] || m] || 0) < modeCap), fs = Object.keys(F.fl || {}).filter(k => k !== 'espiral' && k !== 'ocho' && (flN[k] || 0) < 2 && (FL_AES[k] ?? 1) >= .8);
