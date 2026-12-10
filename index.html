@@ -533,6 +533,32 @@ header.site{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)
   .dock.stuck .opts .line:last-of-type label[title^="Ancho"]{display:none}
 }
 @media (prefers-reduced-motion:reduce){.dock.stuck{animation:none;transition:none}}
+
+/* ===== UI ronda 7: cuadro de controles ===== */
+.studio.hero .wrap{padding-bottom:0}
+.dock>.wrap{padding-block:22px 26px}
+.dock:not(.stuck) .panel{position:relative;background:linear-gradient(180deg,#f8faff 0,#f5f7fc 100%);border:1px solid #e1e6f2;border-radius:24px;
+  padding:22px clamp(16px,2.2vw,28px) 24px;box-shadow:0 1px 0 #fff inset,0 1px 2px rgba(16,24,40,.04),0 28px 56px -40px rgba(32,66,201,.38)}
+.dock:not(.stuck) .panel::before{content:'';position:absolute;left:28px;right:28px;top:-1px;height:3px;border-radius:0 0 3px 3px;
+  background:linear-gradient(90deg,transparent,var(--blue) 18%,#6b8cff 50%,var(--blue) 82%,transparent);opacity:.85}
+.step{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.005em}
+.step .n{flex:0 0 auto;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--blue);color:#fff;font-size:12.5px;font-weight:800;box-shadow:0 4px 10px -4px rgba(32,66,201,.7)}
+.dock .sp-t.step{font-size:15px;margin:0}
+.dock .sp-head{margin-bottom:10px}
+.dock .stylepick{margin-top:22px}
+.step.s3{margin-top:22px}
+.dock .opts{margin-top:0;border-color:#e1e6f2;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.dock .vari{background:#fff;border:1px solid #e6eaf3;border-radius:14px;padding:8px 12px;margin-top:12px}
+.dock .namebar input{background:#fff}
+.dock .sty{box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.dock.stuck .panel{display:contents}
+.dock.stuck .step:not(.sp-t){display:none}
+@media (max-width:760px){
+  .dock>.wrap{padding-block:16px 18px}
+  .dock:not(.stuck) .panel{border-radius:20px;padding:18px 14px 18px}
+  .dock:not(.stuck) .panel::before{left:18px;right:18px}
+  .step{font-size:14.5px}
+}
 </style>
 </head>
 <body>
@@ -566,7 +592,8 @@ header.site{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)
   </div>
 </section>
 <div class="dockbox" id="dockBox">
-<div class="dock" id="dock" role="region" aria-label="Controles de la firma"><div class="wrap">
+<div class="dock" id="dock" role="region" aria-label="Controles de la firma"><div class="wrap"><div class="panel">
+    <p class="step"><span class="n">1</span>Escribe tu nombre</p>
     <div class="namebar">
       <input id="name" type="text" value="Alexa Salinas" placeholder="Tu nombre completo, o solo una inicial" maxlength="40" autocomplete="off" aria-label="Nombre">
       <button class="cta" id="more"><svg aria-hidden="true"><use href="#i-logo"/></svg>Nuevas firmas</button>
@@ -577,9 +604,10 @@ header.site{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)
       <div class="vchips" id="variChips" aria-label="Variaciones del nombre"></div>
     </div>
     <div class="stylepick">
-      <div class="sp-head"><h2 class="sp-t">Elige un estilo de firma</h2><span class="sp-s">Toca uno para ver solo firmas de ese tipo</span></div>
+      <div class="sp-head"><h2 class="sp-t step"><span class="n">2</span>Elige un estilo de firma</h2><span class="sp-s">Toca uno para ver solo firmas de ese tipo</span></div>
       <div class="styles" id="fams" role="radiogroup" aria-label="Estilo de firma"></div>
     </div>
+    <p class="step s3"><span class="n">3</span>Ajusta la pluma y la firma</p>
     <div class="opts">
       <span class="k">Pluma</span>
       <div class="line">
@@ -595,7 +623,7 @@ header.site{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)
           <select id="dpi" aria-label="Resolución"><option value="300" selected>300 dpi</option><option value="600">600 dpi</option></select></label>
       </div>
     </div>
-  </div></div>
+  </div></div></div>
 </div>
 <div class="wrap">
   <div id="favWrap" class="panelx favpanel" hidden>
