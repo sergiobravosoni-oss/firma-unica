@@ -559,6 +559,71 @@ header.site{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)
   .dock:not(.stuck) .panel::before{left:18px;right:18px}
   .step{font-size:14.5px}
 }
+
+/* ===== encabezado y pie comunes (UI ronda 8) ===== */
+header.site{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid #e4e7ef}
+header.site .top{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:28px;padding:12px max(16px,4vw)}
+header.site .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.01em;color:#11131a;text-decoration:none;flex:none}
+header.site .logo svg{width:52px;height:24px;color:#2042c9}
+.mainnav{display:flex;align-items:center;gap:4px;margin-right:auto}
+.mainnav a{color:#3d4357;text-decoration:none;font-size:15px;font-weight:500;padding:8px 12px;border-radius:10px;transition:background .15s,color .15s}
+.mainnav a:hover{background:#f1f4fb;color:#11131a}
+.mainnav a[aria-current=page]{color:#1834a6;background:#eef2ff}
+.hdr-r{display:flex;align-items:center;gap:8px;margin-left:auto}
+.hbtn{display:inline-flex;align-items:center;gap:8px;background:#2042c9;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:9px 16px;border-radius:12px;box-shadow:0 6px 16px -8px rgba(32,66,201,.7)}
+.hbtn:hover{background:#1834a6}
+.navm{position:relative;display:none}
+.navm summary{list-style:none;display:grid;place-items:center;width:42px;height:42px;border:1px solid #e4e7ef;border-radius:12px;cursor:pointer;color:#11131a;background:#fff}
+.navm summary::-webkit-details-marker{display:none}
+.navm summary svg{width:22px;height:22px}
+.navm[open] summary{background:#eef2ff;border-color:#c9d3f5}
+.navm-list{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;background:#fff;border:1px solid #e4e7ef;border-radius:16px;padding:8px;display:flex;flex-direction:column;box-shadow:0 18px 40px -18px rgba(15,23,42,.35);z-index:40}
+.navm-list a{color:#11131a;text-decoration:none;font-size:16px;font-weight:500;padding:12px 14px;border-radius:10px}
+.navm-list a:hover,.navm-list a[aria-current=page]{background:#eef2ff;color:#1834a6}
+@media (max-width:900px){.mainnav{display:none}.navm{display:block}}
+.sitefoot{border-top:1px solid #e4e7ef;background:#fafbfd;margin-top:64px;padding:0;color:#5c6375;font-size:14.5px;line-height:1.6}
+.sitefoot .fwrap{max-width:1440px;margin:0 auto;padding:48px max(16px,4vw) 28px}
+.fcols{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:32px}
+.fbrand .logo{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:#11131a;text-decoration:none}
+.fbrand .logo svg{width:48px;height:22px;color:#2042c9}
+.fbrand p{margin:12px 0 0;max-width:36ch}
+.sitefoot nav{display:flex;flex-direction:column;gap:2px}
+.sitefoot .fh{margin:0 0 8px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#11131a}
+.sitefoot nav a{color:#5c6375;text-decoration:none;padding:4px 0;min-height:32px;display:flex;align-items:center}
+.sitefoot nav a:hover{color:#1834a6;text-decoration:underline;text-underline-offset:3px}
+.fbase{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;margin-top:36px;padding-top:20px;border-top:1px solid #e4e7ef;font-size:13px}
+.fbase p{margin:0}
+@media (max-width:760px){.fcols{grid-template-columns:1fr 1fr;gap:26px 20px}.fbrand{grid-column:1/-1}.sitefoot .fwrap{padding-top:36px}}
+
+/* ===== UI ronda 8 (fase 1): portada ===== */
+.sitefoot{padding:0}
+.anchor{position:absolute;top:-90px}
+/* un solo color de marca: todos los estilos en azul; los no elegidos, en gris */
+[data-fam]{--acc:var(--blue)}
+.sty-prev{box-shadow:none}
+.sty.on .sty-prev{box-shadow:inset 0 -3px 0 var(--blue)}
+.sty:not(.on) .sty-name::before{background:#c3c8d4}
+.card[data-fam] .head{box-shadow:none}
+.card[data-fam]:not(.skel):hover{border-color:#c9d3f5}
+/* preguntas en acordeón */
+.info-sec{max-width:none}
+.info-sec>:not(.faqs){max-width:860px}
+.faqs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start;margin-top:8px}
+.fcol{border-top:1px solid var(--line)}
+.faq{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 2px;cursor:pointer}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary h3{margin:0;font-size:16.5px;font-weight:600;color:var(--ink);line-height:1.35}
+.faq summary:hover h3{color:var(--blue-ink)}
+.faq .pm{flex:none;position:relative;width:28px;height:28px;border-radius:50%;background:#f1f4fb;transition:background .2s,transform .3s var(--soft)}
+.faq .pm::before,.faq .pm::after{content:'';position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px 0 0 -6px;background:var(--blue-ink);border-radius:2px}
+.faq .pm::after{transform:rotate(90deg);transition:transform .3s var(--soft)}
+.faq[open] .pm{background:var(--blue-soft);transform:rotate(180deg)}
+.faq[open] .pm::after{transform:rotate(0)}
+.faq .ans{padding:0 44px 18px 2px}
+.faq .ans p{margin:0}
+.info-sec .legal-note{margin-top:28px}
+@media (max-width:860px){.faqs{grid-template-columns:1fr}.fcol+.fcol{border-top:0}}
 </style>
 </head>
 <body>
@@ -577,11 +642,7 @@ header.site{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M3 18c3-1 4-5 7-5s2 4 5 4 3-3 6-5M14 4l3 3-6 6H8v-3l6-6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 <header class="site">
-  <div class="wrap top">
-    <a class="logo" href="/" aria-label="HazmeMiFirma, inicio"><svg aria-hidden="true"><use href="#i-logo"/></svg>HazmeMiFirma</a>
-    <button class="ghost favbtn" id="favOpen" aria-expanded="false" aria-controls="favWrap"><svg aria-hidden="true"><use href="#i-star-on"/></svg><span class="favtxt">Mis favoritas</span><span class="badge" id="favN" aria-label="guardadas">0</span></button>
-    <button id="drOpen" hidden></button>
-  </div>
+  <div class="wrap top"><a class="logo" href="/" aria-label="HazmeMiFirma, inicio"><svg aria-hidden="true"><use href="#i-logo"/></svg>HazmeMiFirma</a><nav class="mainnav" aria-label="Principal"><a href="#generador" aria-current="page">Crear firma</a><a href="/ideas-de-firmas">Ideas</a><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="#preguntas">Preguntas</a></nav><div class="hdr-r"><button class="ghost favbtn" id="favOpen" aria-expanded="false" aria-controls="favWrap"><svg aria-hidden="true"><use href="#i-star-on"/></svg><span class="favtxt">Mis favoritas</span><span class="badge" id="favN" aria-label="guardadas">0</span></button><button id="drOpen" hidden></button><details class="navm"><summary aria-label="Menú"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary><nav class="navm-list" aria-label="Menú"><a href="#generador" aria-current="page">Crear firma</a><a href="/ideas-de-firmas">Ideas</a><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="#preguntas">Preguntas</a></nav></details></div></div>
 </header>
 <main id="main">
 <section class="studio hero" aria-label="Inicio">
@@ -591,7 +652,7 @@ header.site{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)
     <ul class="trust"><li>Gratis y sin registro</li><li>Tu nombre no sale de tu navegador</li><li>Descarga en PNG y SVG</li><li>Doce ideas en segundos</li></ul>
   </div>
 </section>
-<div class="dockbox" id="dockBox">
+<div class="dockbox" id="dockBox"><span id="generador" class="anchor" aria-hidden="true"></span>
 <div class="dock" id="dock" role="region" aria-label="Controles de la firma"><div class="wrap"><div class="panel">
     <p class="step"><span class="n" aria-hidden="true">1</span>Escribe tu nombre</p>
     <div class="namebar">
@@ -706,26 +767,23 @@ header.site{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)
       <li><strong>Firma rápida:</strong> pocas letras legibles y una onda final; pensada para firmar muchas veces al día.</li>
     </ul>
     <p>Lee la guía <a href="/como-hacer-una-firma">cómo hacer una firma bonita y fácil de repetir</a> o mira <a href="/ideas-de-firmas">ejemplos de firmas con nombres comunes</a>.</p>
-    <h2>Preguntas frecuentes</h2>
-    <h3>¿Cómo puedo crear mi firma con mi nombre?</h3>
-    <p>Escribe tu nombre arriba y el generador te muestra doce propuestas. Elige la que más te guste, ajústala y practícala con el trazo lento y la hoja para calcar hasta que te salga igual siempre.</p>
-    <h3>¿Crear una firma aquí es gratis?</h3>
-    <p>Sí, es un creador de firmas online gratis. No necesitas registrarte ni instalar nada, y puedes descargar todas las firmas que quieras.</p>
-    <h3>¿Mi nombre se envía a algún servidor?</h3>
-    <p>No. Todo se calcula en tu navegador. Tu nombre, tus firmas y tus dibujos no salen de tu equipo; las favoritas se guardan solo en tu navegador. Lee el <a href="/privacidad">aviso de privacidad</a>.</p>
-    <h3>¿En qué formato descargo mi firma?</h3>
-    <p>PNG con fondo transparente a 300 o 600 dpi y SVG vectorial en milímetros, con el ancho real que elijas (de 4 a 8 cm). El PNG transparente sirve para colocar la imagen en Word, en un PDF o en la firma de tu correo.</p>
-    <h3>¿Puedo usar la firma en documentos oficiales?</h3>
-    <p>Los diseños son una referencia de estilo. Para que una firma sea tuya debes practicarla y trazarla a mano, siempre igual. Una imagen descargada no sustituye a tu firma autógrafa ni a una firma electrónica oficial.</p>
+    <h2 id="preguntas">Preguntas frecuentes</h2>
+    <div class="faqs">
+     <div class="fcol">
+      <details class="faq"><summary><h3>¿Cómo puedo crear mi firma con mi nombre?</h3><span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>Escribe tu nombre arriba y el generador te muestra doce propuestas. Elige la que más te guste, ajústala y practícala con el trazo lento y la hoja para calcar hasta que te salga igual siempre.</p></div></details>
+      <details class="faq"><summary><h3>¿Crear una firma aquí es gratis?</h3><span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>Sí, es un creador de firmas online gratis. No necesitas registrarte ni instalar nada, y puedes descargar todas las firmas que quieras.</p></div></details>
+      <details class="faq"><summary><h3>¿Mi nombre se envía a algún servidor?</h3><span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>No. Todo se calcula en tu navegador. Tu nombre, tus firmas y tus dibujos no salen de tu equipo; las favoritas se guardan solo en tu navegador. Lee el <a href="/privacidad">aviso de privacidad</a>.</p></div></details>
+     </div>
+     <div class="fcol">
+      <details class="faq"><summary><h3>¿En qué formato descargo mi firma?</h3><span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>PNG con fondo transparente a 300 o 600 dpi y SVG vectorial en milímetros, con el ancho real que elijas (de 4 a 8 cm). El PNG transparente sirve para colocar la imagen en Word, en un PDF o en la firma de tu correo.</p></div></details>
+      <details class="faq"><summary><h3>¿Puedo usar la firma en documentos oficiales?</h3><span class="pm" aria-hidden="true"></span></summary><div class="ans"><p>Los diseños son una referencia de estilo. Para que una firma sea tuya debes practicarla y trazarla a mano, siempre igual. Una imagen descargada no sustituye a tu firma autógrafa ni a una firma electrónica oficial.</p></div></details>
+     </div>
+    </div>
     <div class="legal-note" role="note"><p><strong>Aviso:</strong> las firmas que genera este sitio son diseños de referencia sin validez legal. No las uses para imitar la firma de otra persona ni para suplantar a nadie. <a href="/aviso-legal">Aviso legal</a>.</p></div>
   </section>
 </div>
 </main>
-<footer class="wrap">
-    <p>© 2026 HazmeMiFirma · Generador de firmas que funciona por completo en tu navegador.<br>
-    Son diseños de estilo: para documentos oficiales practica tu firma a mano y úsala siempre igual.</p>
-    <nav aria-label="Más páginas"><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="/ideas-de-firmas">Ideas de firmas</a><a href="/privacidad">Privacidad</a><a href="/aviso-legal">Aviso legal</a></nav>
-</footer>
+<footer class="sitefoot"><div class="fwrap"><div class="fcols"><div class="fbrand"><a class="logo" href="/" aria-label="HazmeMiFirma, inicio"><svg aria-hidden="true"><use href="#i-logo"/></svg>HazmeMiFirma</a><p>Generador de firmas que dibuja como una mano. Gratis, sin registro y sin enviar tu nombre a ningún servidor.</p></div><nav aria-label="Herramienta"><p class="fh">Herramienta</p><a href="#generador">Crear mi firma</a><a href="/ideas-de-firmas">Ideas de firmas</a></nav><nav aria-label="Aprende"><p class="fh">Aprende</p><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="#preguntas">Preguntas frecuentes</a></nav><nav aria-label="Legal"><p class="fh">Legal</p><a href="/privacidad">Privacidad</a><a href="/aviso-legal">Aviso legal</a></nav></div><div class="fbase"><p>© 2026 HazmeMiFirma</p><p>Son diseños de estilo: para documentos oficiales practica tu firma a mano y úsala siempre igual.</p></div></div></footer>
 <noscript><p style="text-align:center;padding:16px">HazmeMiFirma necesita JavaScript para dibujar las firmas.</p></noscript>
 
 <script>
@@ -3773,6 +3831,12 @@ $('fams').addEventListener('keydown', e => {
     const a = !!info && info.getBoundingClientRect().top < innerHeight*.5; if (a !== away){ away = a; dock.classList.toggle('away', a); } };
   const ask = () => { if (!raf) raf = requestAnimationFrame(upd); };
   addEventListener('scroll', ask, { passive: true }); addEventListener('resize', () => { if (!stuck) box.style.height = ''; ask(); }); upd(); })();
+
+/* (UI ronda 8) menú de celular */
+(() => { const m = document.querySelector('.navm'); if (!m) return;
+  m.addEventListener('click', e => { if (e.target.closest('a')) m.open = false; });
+  document.addEventListener('click', e => { if (m.open && !m.contains(e.target)) m.open = false; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.open){ m.open = false; m.querySelector('summary').focus(); } }); })();
 </script>
 </body>
 </html>

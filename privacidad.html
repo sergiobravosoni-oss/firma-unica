@@ -7,7 +7,7 @@
 <meta name="description" content="HazmeMiFirma no recoge tus datos: el generador de firmas funciona en tu navegador. Estadísticas de visitas sin cookies con Cloudflare Web Analytics.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://firma-unica.pages.dev/privacidad">
-<meta name="theme-color" content="#2042c9">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -27,10 +27,57 @@ figure{margin:0}.ideas{display:grid;grid-template-columns:repeat(auto-fill,minma
 .ideas figure{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}.ideas img{display:block;width:100%;height:150px;object-fit:contain;background:#fff;padding:14px}
 .ideas figcaption{padding:10px 14px;font-size:15px;color:var(--muted);border-top:1px solid var(--line)}.ideas figcaption b{color:var(--ink)}
 .cta-box{background:var(--band);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:26px 0}.cta-box p{margin:0 0 6px;color:var(--ink)}
-.btn{display:inline-block;margin-top:20px;background:#2042c9;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:600}</style>
+.btn{display:inline-block;margin-top:20px;background:#2042c9;color:#fff;text-decoration:none;padding:12px 20px;border-radius:12px;font-weight:600}
+/* ===== encabezado y pie comunes (UI ronda 8) ===== */
+header.site{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);-webkit-backdrop-filter:saturate(180%) blur(18px);backdrop-filter:saturate(180%) blur(18px);border-bottom:1px solid #e4e7ef}
+header.site .top{max-width:1440px;margin:0 auto;display:flex;align-items:center;gap:28px;padding:12px max(16px,4vw)}
+header.site .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.01em;color:#11131a;text-decoration:none;flex:none}
+header.site .logo svg{width:52px;height:24px;color:#2042c9}
+.mainnav{display:flex;align-items:center;gap:4px;margin-right:auto}
+.mainnav a{color:#3d4357;text-decoration:none;font-size:15px;font-weight:500;padding:8px 12px;border-radius:10px;transition:background .15s,color .15s}
+.mainnav a:hover{background:#f1f4fb;color:#11131a}
+.mainnav a[aria-current=page]{color:#1834a6;background:#eef2ff}
+.hdr-r{display:flex;align-items:center;gap:8px;margin-left:auto}
+.hbtn{display:inline-flex;align-items:center;gap:8px;background:#2042c9;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:9px 16px;border-radius:12px;box-shadow:0 6px 16px -8px rgba(32,66,201,.7)}
+.hbtn:hover{background:#1834a6}
+.navm{position:relative;display:none}
+.navm summary{list-style:none;display:grid;place-items:center;width:42px;height:42px;border:1px solid #e4e7ef;border-radius:12px;cursor:pointer;color:#11131a;background:#fff}
+.navm summary::-webkit-details-marker{display:none}
+.navm summary svg{width:22px;height:22px}
+.navm[open] summary{background:#eef2ff;border-color:#c9d3f5}
+.navm-list{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;background:#fff;border:1px solid #e4e7ef;border-radius:16px;padding:8px;display:flex;flex-direction:column;box-shadow:0 18px 40px -18px rgba(15,23,42,.35);z-index:40}
+.navm-list a{color:#11131a;text-decoration:none;font-size:16px;font-weight:500;padding:12px 14px;border-radius:10px}
+.navm-list a:hover,.navm-list a[aria-current=page]{background:#eef2ff;color:#1834a6}
+@media (max-width:900px){.mainnav{display:none}.navm{display:block}}
+.sitefoot{border-top:1px solid #e4e7ef;background:#fafbfd;margin-top:64px;padding:0;color:#5c6375;font-size:14.5px;line-height:1.6}
+.sitefoot .fwrap{max-width:1440px;margin:0 auto;padding:48px max(16px,4vw) 28px}
+.fcols{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:32px}
+.fbrand .logo{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:#11131a;text-decoration:none}
+.fbrand .logo svg{width:48px;height:22px;color:#2042c9}
+.fbrand p{margin:12px 0 0;max-width:36ch}
+.sitefoot nav{display:flex;flex-direction:column;gap:2px}
+.sitefoot .fh{margin:0 0 8px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#11131a}
+.sitefoot nav a{color:#5c6375;text-decoration:none;padding:4px 0;min-height:32px;display:flex;align-items:center}
+.sitefoot nav a:hover{color:#1834a6;text-decoration:underline;text-underline-offset:3px}
+.fbase{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;margin-top:36px;padding-top:20px;border-top:1px solid #e4e7ef;font-size:13px}
+.fbase p{margin:0}
+@media (max-width:760px){.fcols{grid-template-columns:1fr 1fr;gap:26px 20px}.fbrand{grid-column:1/-1}.sitefoot .fwrap{padding-top:36px}}
+
+/* ===== páginas secundarias: blanco y tipografía de la portada (UI ronda 8) ===== */
+:root{color-scheme:light;--bg:#fff;--ink:#11131a;--muted:#5c6375;--line:#e4e7ef;--blue:#1834a6;--band:#f5f7fc}
+body{background:#fff;color:var(--ink)}
+main.wrap{max-width:820px;padding-top:8px}
+h1{font-size:clamp(30px,4.2vw,44px);line-height:1.08;letter-spacing:-.03em;font-weight:800;margin:44px 0 12px}
+h2{font-size:22px;letter-spacing:-.015em;margin:36px 0 10px}
+.upd{color:#7a8194}
+.ideas figure{border-color:var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.cta-box{background:linear-gradient(180deg,#f8faff,#f3f6fd);border:1px solid #e1e6f2;border-radius:20px;padding:22px 24px}
+.btn{border-radius:12px;box-shadow:0 6px 16px -8px rgba(32,66,201,.7)}
+.btn:hover{background:#1834a6}
+</style>
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="/" aria-label="HazmeMiFirma, inicio"><svg aria-hidden="true" viewBox="0 0 64 28"><path d="M2 21C8 25.5 17 23.5 18 17.2 19 11.5 9.5 12.4 10.4 6.8 11.2 2 20.6 1.6 22.4 5.4 24 8.8 19.6 21.8 27.4 21 33.6 20.4 36.4 12.6 43 13.8 49 14.9 51.4 20.4 62 15.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>HazmeMiFirma</a></div></header>
+<header class="site"><div class="top"><a class="logo" href="/" aria-label="HazmeMiFirma, inicio"><svg aria-hidden="true" viewBox="0 0 64 28"><path d="M2 21C8 25.5 17 23.5 18 17.2 19 11.5 9.5 12.4 10.4 6.8 11.2 2 20.6 1.6 22.4 5.4 24 8.8 19.6 21.8 27.4 21 33.6 20.4 36.4 12.6 43 13.8 49 14.9 51.4 20.4 62 15.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>HazmeMiFirma</a><nav class="mainnav" aria-label="Principal"><a href="/#generador">Crear firma</a><a href="/ideas-de-firmas">Ideas</a><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="/#preguntas">Preguntas</a></nav><div class="hdr-r"><a class="hbtn" href="/#generador">Crear mi firma</a><details class="navm"><summary aria-label="Menú"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary><nav class="navm-list" aria-label="Menú"><a href="/#generador">Crear firma</a><a href="/ideas-de-firmas">Ideas</a><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="/#preguntas">Preguntas</a></nav></details></div></div></header>
 <main class="wrap">
 <h1>Aviso de privacidad</h1>
 <p class="upd">Última actualización: 8 de diciembre de 2026</p>
@@ -51,6 +98,6 @@ figure{margin:0}.ideas{display:grid;grid-template-columns:repeat(auto-fill,minma
 <p>Si este aviso cambia, publicaremos aquí la versión nueva con su fecha.</p>
 <a class="btn" href="/">Volver al generador</a>
 </main>
-<footer><div class="wrap"><nav aria-label="Enlaces"><a href="/">Crear firma online</a><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="/ideas-de-firmas">Ideas de firmas</a><a href="/privacidad">Privacidad</a><a href="/aviso-legal">Aviso legal</a></nav><p>© 2026 HazmeMiFirma</p></div></footer>
+<footer class="sitefoot"><div class="fwrap"><div class="fcols"><div class="fbrand"><a class="logo" href="/" aria-label="HazmeMiFirma, inicio"><svg aria-hidden="true" viewBox="0 0 64 28"><path d="M2 21C8 25.5 17 23.5 18 17.2 19 11.5 9.5 12.4 10.4 6.8 11.2 2 20.6 1.6 22.4 5.4 24 8.8 19.6 21.8 27.4 21 33.6 20.4 36.4 12.6 43 13.8 49 14.9 51.4 20.4 62 15.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>HazmeMiFirma</a><p>Generador de firmas que dibuja como una mano. Gratis, sin registro y sin enviar tu nombre a ningún servidor.</p></div><nav aria-label="Herramienta"><p class="fh">Herramienta</p><a href="/#generador">Crear mi firma</a><a href="/ideas-de-firmas">Ideas de firmas</a></nav><nav aria-label="Aprende"><p class="fh">Aprende</p><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="/#preguntas">Preguntas frecuentes</a></nav><nav aria-label="Legal"><p class="fh">Legal</p><a href="/privacidad">Privacidad</a><a href="/aviso-legal">Aviso legal</a></nav></div><div class="fbase"><p>© 2026 HazmeMiFirma</p><p>Son diseños de estilo: para documentos oficiales practica tu firma a mano y úsala siempre igual.</p></div></div></footer>
 </body>
 </html>
