@@ -709,7 +709,7 @@ const LOWER = {
   b:[[0,.1],[.25,1.2],[.4,2],[.3,2.25],[.18,2],[.15,1],[.12,.15],[.3,.05],[.48,.5],[.42,.9],[.3,.8],[.55,.75],[.8,.8]],
   c:[[0,.15],[.35,.8],[.5,.95],[.4,1],[.18,.8],[.08,.35],[.25,.02],[.5,.12],[.7,.3]],
   d:[[0,.15],[.3,.7],[.5,.9],[.28,1],[.06,.6],[.15,.08],[.38,.15],[.55,.9],[.62,1.6],[.7,2.2],[.6,1.2],[.55,.3],[.65,.02],[.9,.2]],
-  e:[[0,.15],[.35,.4],[.55,.7],[.42,.98],[.2,.75],[.15,.3],[.35,.02],[.6,.12],[.8,.3]],
+  e:[[0,.15],[.4,.42],[.64,.74],[.52,1],[.26,.86],[.16,.42],[.34,.03],[.62,.1],[.85,.3]],   // (ronda 6) ojal más abierto
   f:[[0,.15],[.3,1],[.5,1.9],[.45,2.25],[.3,2],[.25,1],[.2,0],[.15,-.9],[.05,-1.15],[0,-.8],[.2,-.2],[.45,.15],[.7,.3]],
   g:[[0,.15],[.3,.7],[.5,.9],[.28,1],[.06,.6],[.15,.08],[.38,.15],[.55,.9],[.5,0],[.42,-.8],[.25,-1.15],[.05,-.9],[.25,-.35],[.55,-.05],[.85,.25]],
   h:[[0,.1],[.25,1.2],[.42,2],[.32,2.25],[.18,2],[.15,1],[.12,0],[.22,.65],[.42,.95],[.55,.7],[.55,.15],[.65,.02],[.85,.2]],
@@ -722,7 +722,7 @@ const LOWER = {
   o:[[0,.15],[.3,.7],[.45,.95],[.22,.98],[.06,.55],[.18,.05],[.42,.15],[.5,.6],[.45,.95],[.65,.85],[.85,.85]],
   p:[[0,.15],[.2,.6],[.32,1.05],[.28,0],[.25,-1.1],[.29,-.25],[.33,.38],[.52,.92],[.74,.72],[.68,.2],[.45,.02],[.38,.14],[.6,.13],[.85,.25]],   // (auditoría 2) asta que se repasa (<1.6 U, no se abre en lazo) y óvalo que no vuelve al asta: sin nudo
   q:[[0,.15],[.3,.7],[.5,.9],[.28,1],[.06,.6],[.15,.08],[.38,.15],[.55,.9],[.5,-.2],[.48,-1.1],[.6,-.6],[.6,-.1],[.85,.25]],
-  r:[[0,.15],[.2,.6],[.3,.98],[.42,.9],[.56,.93],[.56,.5],[.52,.05],[.7,.05],[.9,.25]],   // (Fase 3) hombro de la r sin muesca en V (se veía como mordida)
+  r:[[0,.15],[.18,.6],[.28,1.04],[.36,.9],[.46,.86],[.6,.96],[.6,.5],[.56,.05],[.74,.05],[.92,.25]],   // (ronda 6) hombro de bandera redondo: se lee r   // (Fase 3) hombro de la r sin muesca en V (se veía como mordida)
   s:[[0,.12],[.25,.55],[.38,.95],[.42,.7],[.56,.4],[.5,.1],[.3,.02],[.2,.12],[.42,.1],[.75,.22]],
   t:[[0,.15],[.3,.8],[.45,1.7],[.38,.8],[.35,.15],[.5,.02],[.75,.25]],
   u:[[0,.15],[.1,.6],[.15,.95],[.12,.3],[.25,.02],[.45,.3],[.55,.95],[.52,.25],[.62,.02],[.85,.2]],
@@ -1039,22 +1039,23 @@ function layoutWord(ws, r, P, F, C){
   const scribOf = (chars, opt) => {
     const toks = scribTokens(chars, opt.maxTok, r); if (!toks.length) return;
     const style = P.scribStyle, k0 = opt.k || 1;
-    const a0 = P.xh * rf(r, .85, 1.1) * k0, w0 = P.wid * rf(r, .8, 1.05) * k0 * (P.scribL || 1), dec = P.scribDec;
+    const a0 = P.xh * rf(r, .85, 1.1) * k0 * (SCRIB_OLD ? 1 : .8), w0 = P.wid * rf(r, .8, 1.05) * k0 * (P.scribL || 1) * (SCRIB_OLD ? 1 : .6), dec = P.scribDec;   // (ronda 6) más bajo y apretado que las letras: la palabra se apaga, no crece
     if (pts.length){ const l = pts[pts.length-1]; if (l[1] > a0*1.4) addPts([[Math.max(x, l[0]) + w0*.3, a0*.55]]); }
     else addPts([[x, a0*.15]]);
     if (style === 'garland') addPts([[x + w0*.15, a0*.9]]);
     // Garabato de Hollerbach (osciladores acoplados): x' = c + a·sin(ωt+φ), y' = b·sin(ωt). Cada ciclo es un "golpe" de la mano;
     // kx = a/c decide la forma: kx<1 arco redondo (sin picos: nada de "mordidas"), kx≈1 cúspide, kx>1 lazo.
     // Calibrado con 2,232 firmas reales: ~1 ciclo por altura de cuerpo, espaciado irregular (CV≈0.45), amplitud que se apaga.
-    const KX = { garland:[.45,.75], arcade:[.45,.75], angle:[.78,.9], loop:[.5,.8] }[style] || [.5,.8];
+    const KX = SCRIB_OLD ? ({ garland:[.45,.75], arcade:[.45,.75], angle:[.78,.9], loop:[.5,.8] }[style] || [.5,.8]) : ({ garland:[.45,.72], arcade:[.45,.72], angle:[.5,.72], loop:[.5,.75] }[style] || [.5,.72]);   // (ronda 6) 'angle' ya no hace picos en V (el usuario los veía como zigzag feo)
     const sgn = style === 'garland' ? 1 : -1;   // garland: copa abajo; arcade: arco arriba
     let wPrev = w0;
     toks.forEach((t, i) => {
-      const e = Math.pow(dec, i), w = Math.max(w0*.55, (wPrev*.35 + w0*Math.pow(dec, i*.35)*rf(r, .7, 1.35)*.65)), base = a0*rf(r, -.05, .08);
+      const e = Math.pow(dec, SCRIB_OLD ? i : i*1.15), w = Math.max(w0*.55, (wPrev*.35 + w0*Math.pow(dec, i*.35)*rf(r, .7, 1.35)*.65)), base = a0*rf(r, -.05, .08);
       wPrev = w;
       let A = a0*e*rf(r, .78, 1.15), kx = rf(r, KX[0], KX[1]), down = false;
-      if (t === 'a' || t === 'C'){ A = (t === 'C' ? P.xh*rf(r,2,2.4) : P.xh*(1 + (P.ascK - 1)*.8 + rf(r,.3,.6))) * Math.pow(dec, i*.3); kx = (P.loops || t === 'C') ? rf(r, 1.25, 1.6) : rf(r, .55, .8); }
-      else if (t === 'd'){ A = P.xh*rf(r, .85, 1.15)*P.descK*Math.pow(dec, i*.3); down = true; kx = P.loops ? rf(r, 1.2, 1.5) : rf(r, .5, .75); }
+      // (ronda 6) astas y colas del garabato: siempre lazo estrecho (una aguja que sube y baja por el mismo sitio se leía como raya)
+      if (t === 'a' || t === 'C'){ A = (t === 'C' ? P.xh*rf(r,2,2.4) : P.xh*(1 + (P.ascK - 1)*.8 + rf(r,.3,.6))) * Math.pow(dec, i*.3); kx = (P.loops || t === 'C') ? rf(r, 1.25, 1.6) : (SCRIB_OLD ? rf(r, .55, .8) : 1.2 + (rf(r, .55, .8) - .55)*1.2); }
+      else if (t === 'd'){ A = P.xh*rf(r, .85, 1.15)*P.descK*Math.pow(dec, i*.3); down = true; kx = P.loops ? rf(r, 1.2, 1.5) : (SCRIB_OLD ? rf(r, .5, .75) : 1.15 + (rf(r, .5, .75) - .5)*1.2); }
       else if (style === 'loop' && chance(r, .35)) kx = rf(r, 1.15, 1.4);   // algún lazo suelto, nunca una cadena de "eee"
       const sg = kx > 1 ? 1 : sgn, x0 = x, n = kx > 1 ? 10 : 8;   // el lazo se forma donde la mano va lenta: arriba en astas, abajo en colas
       for (let k = 1; k <= n; k++){
@@ -1572,7 +1573,7 @@ function buildDrawn(spec, cplx){
      rd  = seed ^ 0x2545f491  decisiones discretas (topología, remate, marcas). NO se empuja: "Similares" conserva la topología.
      rc  = seed ^ 0x9e3779b1  medidas continuas; "Similares" lo empuja (nearStream) para escribir la misma firma otra vez.
    ===================================================================== */
-const GESTO_V = 4;   // v2 = primera versión publicada (6ae2f0d), se conserva para favoritas; v3 = autógrafo complejo
+const GESTO_V = 5;   // v2 = primera versión publicada (6ae2f0d), se conserva para favoritas; v3 = autógrafo complejo
 // columnas abstractas de la rúbrica libre (sin letra): aguja alta, ese alargada, gancho, doble asta
 const LIBRE_COL = {
   aguja: [[.05, .05], [.35, .6], [.5, 1], [.56, .7], [.52, .2], [.5, -.02], [.62, .2], [.9, .38]],
@@ -1598,7 +1599,15 @@ const DRAMA_CAP = {
 };
 // barras aparte (pluma levantada): la T y la F se leen por su barra; la X por su segunda diagonal
 const DRAMA_BAR = { T: [[[-.1, .9], [.4, 1.02], [1.05, .98]]], F: [[[-.1, .9], [.4, 1.02], [1.05, .98]], [[.2, .52], [.75, .56]]], X: [[[.9, 1], [.55, .55], [.25, .12], [.05, 0]]], H: [] };
+// (ronda 6) un autógrafo v<5 se dibuja con el garabato de cola y la e/r de antes (layoutWord los usa): favoritas idénticas
+let SCRIB_OLD = false;
+const LOWER_V4 = { e:[[0,.15],[.35,.4],[.55,.7],[.42,.98],[.2,.75],[.15,.3],[.35,.02],[.6,.12],[.8,.3]], r:[[0,.15],[.2,.6],[.3,.98],[.42,.9],[.56,.93],[.56,.5],[.52,.05],[.7,.05],[.9,.25]] };
 function gestOf(spec, tokens, cplx){
+  if ((spec.v | 0) >= 5) return gestOfCur(spec, tokens, cplx);
+  const keep = { e: LOWER.e, r: LOWER.r }; SCRIB_OLD = true; LOWER.e = LOWER_V4.e; LOWER.r = LOWER_V4.r;
+  try { return gestOfCur(spec, tokens, cplx); } finally { SCRIB_OLD = false; LOWER.e = keep.e; LOWER.r = keep.r; }
+}
+function gestOfCur(spec, tokens, cplx){
   if ((spec.v | 0) >= 3) return gestOf3(spec, tokens, cplx);   // v3 (2870d89) y v4 (más variantes) comparten la ruta; v4 sólo AÑADE sorteos
   const F = FAMILIES[spec.family]; if (!F || F.mono || F.hershey || F.text || !tokens.length) return null;
   const C = CPLX[clamp(Math.round(Number.isFinite(cplx) ? cplx : 2), 0, 4)], AJ = spec.adj || {};
@@ -1855,7 +1864,9 @@ function gestOf3(spec, tokens, cplx){
     const T = [-L*.6, -H*.6], Tp = [L*.08, H], dl = Math.hypot(Tp[0] - T[0], Tp[1] - T[1]), v = [(Tp[0] - T[0])/dl, (Tp[1] - T[1])/dl], n = [-v[1], v[0]], Ll = dl*rf(rc, .36, .5);
     const at = (k, m) => [T[0] + v[0]*k + n[0]*m, T[1] + v[1]*k + n[1]*m];
     entry = [at(Ll*.3, -w*.5), at(Ll*.1, -w*.42), at(-w*.32, 0), at(Ll*.12, w*.45), at(Ll*.55, w*.4), at(dl*.8, w*.12),
-      [Tp[0] - .04, Tp[1] - .12], [Tp[0] + .06, Tp[1]], [Tp[0] + .16, Tp[1] - .1], [Tp[0] + .1, H*.6], [.25, .35], [.4, .05]];
+      ...(V >= 5   // (v5) punta de arriba = lazo estrecho y redondo (antes un pico con «pico de pájaro»)
+        ? [[Tp[0] - .12, Tp[1] - .3], [Tp[0] - .02, Tp[1] - .02], [Tp[0] + .2, Tp[1] + .02], [Tp[0] + .3, Tp[1] - .2], [Tp[0] + .12, H*.62], [.25, .35], [.4, .05]]
+        : [[Tp[0] - .04, Tp[1] - .12], [Tp[0] + .06, Tp[1]], [Tp[0] + .16, Tp[1] - .1], [Tp[0] + .1, H*.6], [.25, .35], [.4, .05]])];
     bx0 = .4; Hc = H;
   } else {
     // capital rápida (capital/tajo): esqueleto dramático o de UPPER, 3–4.5 alturas, la mitad de su pie bajo la línea
@@ -3120,7 +3131,7 @@ const MODE_CLASS = { iniciales:'caps', monograma:'caps', inicial:'caps' };   // 
 const EXPR_SLOTS = 4;
 function newSlots(){
   clearTimeout(tmr);
-  const fams = state.family === 'todas' ? FAM_KEYS : [state.family];
+  const fams = state.family === 'todas' ? FAM_KEYS.filter(f => f !== 'legible' || state.mix === 'legible' || (prefs.fam.legible || 0) >= 2) : [state.family];   // (ronda 6) la letra de imprenta sólo si la pides
   let pool = fams;
   if (fams.length > 1){ const liked = fams.filter(f => (prefs.fam[f] || 0) >= 2), ok = fams.filter(f => (prefs.fam[f] || 0) > -3);
     pool = [...(ok.length >= 4 ? ok : fams), ...liked, ...[...new Set(favs.map(f => f.family))].filter(f => fams.includes(f))]; }   // los estilos que te gustan salen más; los que descartaste, menos
