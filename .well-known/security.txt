@@ -1,0 +1,5 @@
+Contact: https://firma-unica.pages.dev/contacto
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: es, en
+Canonical: https://firma-unica.pages.dev/.well-known/security.txt
+Policy: https://firma-unica.pages.dev/aviso-legal

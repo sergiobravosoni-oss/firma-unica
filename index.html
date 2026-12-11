@@ -572,6 +572,7 @@ header.site .logo svg{width:52px;height:24px;color:#2042c9}
 .hdr-r{display:flex;align-items:center;gap:8px;margin-left:auto}
 .hbtn{display:inline-flex;align-items:center;gap:8px;background:#2042c9;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:9px 16px;border-radius:12px;box-shadow:0 6px 16px -8px rgba(32,66,201,.7)}
 .hbtn:hover{background:#1834a6}
+.hbtn{white-space:nowrap}
 .navm{position:relative;display:none}
 .navm summary{list-style:none;display:grid;place-items:center;width:42px;height:42px;border:1px solid #e4e7ef;border-radius:12px;cursor:pointer;color:#11131a;background:#fff}
 .navm summary::-webkit-details-marker{display:none}
@@ -580,7 +581,8 @@ header.site .logo svg{width:52px;height:24px;color:#2042c9}
 .navm-list{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;background:#fff;border:1px solid #e4e7ef;border-radius:16px;padding:8px;display:flex;flex-direction:column;box-shadow:0 18px 40px -18px rgba(15,23,42,.35);z-index:40}
 .navm-list a{color:#11131a;text-decoration:none;font-size:16px;font-weight:500;padding:12px 14px;border-radius:10px}
 .navm-list a:hover,.navm-list a[aria-current=page]{background:#eef2ff;color:#1834a6}
-@media (max-width:900px){.mainnav{display:none}.navm{display:block}}
+.mainnav a{white-space:nowrap}
+@media (max-width:1100px){.mainnav{display:none}.navm{display:block}}
 .sitefoot{border-top:1px solid #e4e7ef;background:#fafbfd;margin-top:64px;padding:0;color:#5c6375;font-size:14.5px;line-height:1.6}
 .sitefoot .fwrap{max-width:1440px;margin:0 auto;padding:48px max(16px,4vw) 28px}
 .fcols{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:32px}
@@ -775,7 +777,7 @@ header.site .logo svg{width:52px;height:24px;color:#2042c9}
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M3 18c3-1 4-5 7-5s2 4 5 4 3-3 6-5M14 4l3 3-6 6H8v-3l6-6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 <header class="site">
-  <div class="wrap top"><a class="logo" href="/" aria-label="HazmeMiFirma, inicio"><svg aria-hidden="true"><use href="#i-logo"/></svg>HazmeMiFirma</a><nav class="mainnav" aria-label="Principal"><a href="#generador" aria-current="page">Crear firma</a><a href="/ideas-de-firmas">Ideas</a><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="#preguntas">Preguntas</a></nav><div class="hdr-r"><button class="ghost favbtn" id="favOpen" aria-expanded="false" aria-controls="favWrap"><svg aria-hidden="true"><use href="#i-star-on"/></svg><span class="favtxt">Mis favoritas</span><span class="badge" id="favN" aria-label="guardadas">0</span></button><button id="drOpen" hidden></button><details class="navm"><summary aria-label="Menú"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary><nav class="navm-list" aria-label="Menú"><a href="#generador" aria-current="page">Crear firma</a><a href="/ideas-de-firmas">Ideas</a><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="#preguntas">Preguntas</a></nav></details></div></div>
+  <div class="wrap top"><a class="logo" href="/" aria-label="HazmeMiFirma, inicio"><svg aria-hidden="true"><use href="#i-logo"/></svg>HazmeMiFirma</a><nav class="mainnav" aria-label="Principal"><a href="#generador" aria-current="page">Crear firma</a><a href="/ideas-de-firmas">Ideas</a><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="#preguntas">Preguntas</a><a href="/contacto">Contáctanos</a></nav><div class="hdr-r"><button class="ghost favbtn" id="favOpen" aria-expanded="false" aria-controls="favWrap"><svg aria-hidden="true"><use href="#i-star-on"/></svg><span class="favtxt">Mis favoritas</span><span class="badge" id="favN" aria-label="guardadas">0</span></button><button id="drOpen" hidden></button><details class="navm"><summary aria-label="Menú"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary><nav class="navm-list" aria-label="Menú"><a href="#generador" aria-current="page">Crear firma</a><a href="/ideas-de-firmas">Ideas</a><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="#preguntas">Preguntas</a><a href="/contacto">Contáctanos</a></nav></details></div></div>
 </header>
 <main id="main">
 <section class="studio hero" aria-label="Inicio">
@@ -942,7 +944,7 @@ header.site .logo svg{width:52px;height:24px;color:#2042c9}
   <section class="cta-band" aria-label="Crear mi firma"><div class="ctab"><div><h2>¿Lista tu firma?</h2><p>Escribe tu nombre y prueba otras doce ideas en segundos. Gratis y sin registro.</p></div><a class="hbtn big" href="#generador"><svg aria-hidden="true"><use href="#i-logo"/></svg>Ir al generador</a></div></section>
 </div>
 </main>
-<footer class="sitefoot"><div class="fwrap"><div class="fcols"><div class="fbrand"><a class="logo" href="/" aria-label="HazmeMiFirma, inicio"><svg aria-hidden="true"><use href="#i-logo"/></svg>HazmeMiFirma</a><p>Generador de firmas que dibuja como una mano. Gratis, sin registro y sin enviar tu nombre a ningún servidor.</p></div><nav aria-label="Herramienta"><p class="fh">Herramienta</p><a href="#generador">Crear mi firma</a><a href="/ideas-de-firmas">Ideas de firmas</a></nav><nav aria-label="Aprende"><p class="fh">Aprende</p><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="#preguntas">Preguntas frecuentes</a></nav><nav aria-label="Legal"><p class="fh">Legal</p><a href="/privacidad">Privacidad</a><a href="/aviso-legal">Aviso legal</a></nav></div><div class="fbase"><p>© 2026 HazmeMiFirma</p><p>Son diseños de estilo: para documentos oficiales practica tu firma a mano y úsala siempre igual.</p></div></div></footer>
+<footer class="sitefoot"><div class="fwrap"><div class="fcols"><div class="fbrand"><a class="logo" href="/" aria-label="HazmeMiFirma, inicio"><svg aria-hidden="true"><use href="#i-logo"/></svg>HazmeMiFirma</a><p>Generador de firmas que dibuja como una mano. Gratis, sin registro y sin enviar tu nombre a ningún servidor.</p></div><nav aria-label="Herramienta"><p class="fh">Herramienta</p><a href="#generador">Crear mi firma</a><a href="/ideas-de-firmas">Ideas de firmas</a></nav><nav aria-label="Aprende"><p class="fh">Aprende</p><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="#preguntas">Preguntas frecuentes</a></nav><nav aria-label="Legal"><p class="fh">Legal</p><a href="/privacidad">Privacidad</a><a href="/aviso-legal">Aviso legal</a><a href="/contacto">Contacto</a></nav></div><div class="fbase"><p>© 2026 HazmeMiFirma</p><p>Son diseños de estilo: para documentos oficiales practica tu firma a mano y úsala siempre igual.</p></div></div></footer>
 <noscript><p style="text-align:center;padding:16px">HazmeMiFirma necesita JavaScript para dibujar las firmas.</p></noscript>
 
 <script>

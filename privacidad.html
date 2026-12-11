@@ -40,6 +40,7 @@ header.site .logo svg{width:52px;height:24px;color:#2042c9}
 .hdr-r{display:flex;align-items:center;gap:8px;margin-left:auto}
 .hbtn{display:inline-flex;align-items:center;gap:8px;background:#2042c9;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:9px 16px;border-radius:12px;box-shadow:0 6px 16px -8px rgba(32,66,201,.7)}
 .hbtn:hover{background:#1834a6}
+.hbtn{white-space:nowrap}
 .navm{position:relative;display:none}
 .navm summary{list-style:none;display:grid;place-items:center;width:42px;height:42px;border:1px solid #e4e7ef;border-radius:12px;cursor:pointer;color:#11131a;background:#fff}
 .navm summary::-webkit-details-marker{display:none}
@@ -48,7 +49,8 @@ header.site .logo svg{width:52px;height:24px;color:#2042c9}
 .navm-list{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;background:#fff;border:1px solid #e4e7ef;border-radius:16px;padding:8px;display:flex;flex-direction:column;box-shadow:0 18px 40px -18px rgba(15,23,42,.35);z-index:40}
 .navm-list a{color:#11131a;text-decoration:none;font-size:16px;font-weight:500;padding:12px 14px;border-radius:10px}
 .navm-list a:hover,.navm-list a[aria-current=page]{background:#eef2ff;color:#1834a6}
-@media (max-width:900px){.mainnav{display:none}.navm{display:block}}
+.mainnav a{white-space:nowrap}
+@media (max-width:1100px){.mainnav{display:none}.navm{display:block}}
 .sitefoot{border-top:1px solid #e4e7ef;background:#fafbfd;margin-top:64px;padding:0;color:#5c6375;font-size:14.5px;line-height:1.6}
 .sitefoot .fwrap{max-width:1440px;margin:0 auto;padding:48px max(16px,4vw) 28px}
 .fcols{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:32px}
@@ -77,10 +79,10 @@ h2{font-size:22px;letter-spacing:-.015em;margin:36px 0 10px}
 </style>
 </head>
 <body>
-<header class="site"><div class="top"><a class="logo" href="/" aria-label="HazmeMiFirma, inicio"><svg aria-hidden="true" viewBox="0 0 64 28"><path d="M2 21C8 25.5 17 23.5 18 17.2 19 11.5 9.5 12.4 10.4 6.8 11.2 2 20.6 1.6 22.4 5.4 24 8.8 19.6 21.8 27.4 21 33.6 20.4 36.4 12.6 43 13.8 49 14.9 51.4 20.4 62 15.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>HazmeMiFirma</a><nav class="mainnav" aria-label="Principal"><a href="/#generador">Crear firma</a><a href="/ideas-de-firmas">Ideas</a><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="/#preguntas">Preguntas</a></nav><div class="hdr-r"><a class="hbtn" href="/#generador">Crear mi firma</a><details class="navm"><summary aria-label="Menú"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary><nav class="navm-list" aria-label="Menú"><a href="/#generador">Crear firma</a><a href="/ideas-de-firmas">Ideas</a><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="/#preguntas">Preguntas</a></nav></details></div></div></header>
+<header class="site"><div class="top"><a class="logo" href="/" aria-label="HazmeMiFirma, inicio"><svg aria-hidden="true" viewBox="0 0 64 28"><path d="M2 21C8 25.5 17 23.5 18 17.2 19 11.5 9.5 12.4 10.4 6.8 11.2 2 20.6 1.6 22.4 5.4 24 8.8 19.6 21.8 27.4 21 33.6 20.4 36.4 12.6 43 13.8 49 14.9 51.4 20.4 62 15.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>HazmeMiFirma</a><nav class="mainnav" aria-label="Principal"><a href="/#generador">Crear firma</a><a href="/ideas-de-firmas">Ideas</a><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="/#preguntas">Preguntas</a><a href="/contacto">Contáctanos</a></nav><div class="hdr-r"><a class="hbtn" href="/#generador">Crear mi firma</a><details class="navm"><summary aria-label="Menú"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></summary><nav class="navm-list" aria-label="Menú"><a href="/#generador">Crear firma</a><a href="/ideas-de-firmas">Ideas</a><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="/#preguntas">Preguntas</a><a href="/contacto">Contáctanos</a></nav></details></div></div></header>
 <main class="wrap">
 <h1>Aviso de privacidad</h1>
-<p class="upd">Última actualización: 8 de diciembre de 2026</p>
+<p class="upd">Última actualización: 11 de diciembre de 2026</p>
 <p><strong>En resumen: HazmeMiFirma no recoge tus datos.</strong> El generador funciona por completo en tu navegador. Tu nombre, las firmas que generas, lo que dibujas y lo que descargas nunca se envían a ningún servidor.</p>
 <h2>Qué pasa con lo que escribes</h2>
 <p>El nombre que escribes se usa únicamente dentro de la página, en tu equipo, para calcular los trazos. No se transmite, no se guarda en ningún servidor y nadie más puede verlo.</p>
@@ -88,16 +90,18 @@ h2{font-size:22px;letter-spacing:-.015em;margin:36px 0 10px}
 <p>Si marcas firmas como favoritas o votas con 👍/👎, esa información se guarda solo en el almacenamiento local (<em>localStorage</em>) de tu navegador para recordarla en tu próxima visita. Puedes borrarla cuando quieras desde la configuración de tu navegador. No usamos cookies.</p>
 <h2>Estadísticas de visitas</h2>
 <p>Usamos <strong>Cloudflare Web Analytics</strong> para saber cuántas personas visitan el sitio y qué páginas ven. Esta herramienta no usa cookies, no guarda información en tu navegador y no crea perfiles ni rastrea a nadie entre sitios. Solo reúne datos agregados y anónimos: páginas vistas, país aproximado, tipo de dispositivo y navegador, sitio de procedencia y tiempos de carga. Tu nombre y tus firmas nunca forman parte de esas estadísticas.</p>
+<h2>Formulario de contacto</h2>
+<p>Si nos escribes desde la página <a href="/contacto">Contáctanos</a>, los datos que pones ahí (nombre, correo, asunto y mensaje) se envían mediante el servicio <a href="https://web3forms.com/privacy" rel="noopener">Web3Forms</a> para hacernos llegar el mensaje por correo. Los usamos solo para responderte y no los compartimos con nadie más. Es lo único del sitio que sale de tu navegador, y solo cuando tú pulsas «Enviar mensaje».</p>
 <h2>Alojamiento</h2>
 <p>El sitio se sirve desde Cloudflare Pages. Como cualquier servidor web, Cloudflare procesa datos técnicos de la conexión (como la dirección IP) para entregar la página y protegerla de ataques. Consulta la <a href="https://www.cloudflare.com/es-es/privacypolicy/" rel="noopener">política de privacidad de Cloudflare</a>.</p>
 <h2>Terceros</h2>
-<p>La página no carga anuncios, botones de redes sociales ni rastreadores. Las tipografías se sirven desde el propio sitio.</p>
+<p>La página no carga anuncios, botones de redes sociales ni rastreadores. Las tipografías se sirven desde el propio sitio. El único servicio externo es Web3Forms, y solo en el formulario de contacto.</p>
 <h2>Menores de edad</h2>
-<p>El sitio no recoge datos personales de nadie, incluidos menores.</p>
+<p>El generador no recoge datos personales de nadie, incluidos menores. Si eres menor de edad, pide ayuda a un adulto antes de usar el formulario de contacto.</p>
 <h2>Cambios</h2>
 <p>Si este aviso cambia, publicaremos aquí la versión nueva con su fecha.</p>
 <a class="btn" href="/">Volver al generador</a>
 </main>
-<footer class="sitefoot"><div class="fwrap"><div class="fcols"><div class="fbrand"><a class="logo" href="/" aria-label="HazmeMiFirma, inicio"><svg aria-hidden="true" viewBox="0 0 64 28"><path d="M2 21C8 25.5 17 23.5 18 17.2 19 11.5 9.5 12.4 10.4 6.8 11.2 2 20.6 1.6 22.4 5.4 24 8.8 19.6 21.8 27.4 21 33.6 20.4 36.4 12.6 43 13.8 49 14.9 51.4 20.4 62 15.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>HazmeMiFirma</a><p>Generador de firmas que dibuja como una mano. Gratis, sin registro y sin enviar tu nombre a ningún servidor.</p></div><nav aria-label="Herramienta"><p class="fh">Herramienta</p><a href="/#generador">Crear mi firma</a><a href="/ideas-de-firmas">Ideas de firmas</a></nav><nav aria-label="Aprende"><p class="fh">Aprende</p><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="/#preguntas">Preguntas frecuentes</a></nav><nav aria-label="Legal"><p class="fh">Legal</p><a href="/privacidad">Privacidad</a><a href="/aviso-legal">Aviso legal</a></nav></div><div class="fbase"><p>© 2026 HazmeMiFirma</p><p>Son diseños de estilo: para documentos oficiales practica tu firma a mano y úsala siempre igual.</p></div></div></footer>
+<footer class="sitefoot"><div class="fwrap"><div class="fcols"><div class="fbrand"><a class="logo" href="/" aria-label="HazmeMiFirma, inicio"><svg aria-hidden="true" viewBox="0 0 64 28"><path d="M2 21C8 25.5 17 23.5 18 17.2 19 11.5 9.5 12.4 10.4 6.8 11.2 2 20.6 1.6 22.4 5.4 24 8.8 19.6 21.8 27.4 21 33.6 20.4 36.4 12.6 43 13.8 49 14.9 51.4 20.4 62 15.6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>HazmeMiFirma</a><p>Generador de firmas que dibuja como una mano. Gratis, sin registro y sin enviar tu nombre a ningún servidor.</p></div><nav aria-label="Herramienta"><p class="fh">Herramienta</p><a href="/#generador">Crear mi firma</a><a href="/ideas-de-firmas">Ideas de firmas</a></nav><nav aria-label="Aprende"><p class="fh">Aprende</p><a href="/como-hacer-una-firma">Cómo hacer una firma</a><a href="/#preguntas">Preguntas frecuentes</a></nav><nav aria-label="Legal"><p class="fh">Legal</p><a href="/privacidad">Privacidad</a><a href="/aviso-legal">Aviso legal</a><a href="/contacto">Contacto</a></nav></div><div class="fbase"><p>© 2026 HazmeMiFirma</p><p>Son diseños de estilo: para documentos oficiales practica tu firma a mano y úsala siempre igual.</p></div></div></footer>
 </body>
 </html>
