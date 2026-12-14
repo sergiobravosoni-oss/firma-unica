@@ -1183,7 +1183,7 @@ const FAMILIES = {
                fl:{ ola:1.5, lazoFinal:0.83, latigo:0.6, subrayado:3, remate:3, estela:1.5, retorno:2.5, envolvente:3, cruce:1, capLazo:1.5, punto:1.2, rubrica:1, dobleSub:0.3, eco:0.3, barra:.6 } },
   muneca:    { label:'De muñeca', fontio:true, hershey:['society', 'swiss', 'swiss', 'brush', 'brush', 'capitol', 'allure', 'invite', 'qwandry'],
                slant:[.08,.2], rise:[0.04,0.13], xh:[.95,1.05], wid:[.82,.98], ascK:[1,1], descK:[1,1], cap:[2.2,2.6], capW:[.7,.8], keep:[9,9], decay:[1,1], scrib:{ garland:1 },
-               fl:{ ola:1.2, lazoFinal:0.45, eco:0.35, subrayado:.35, retorno:3, estela:2.4, punto:.6, remate:2.2 }, fonts:[] },
+               fl:{ ola:1.2, eco:0.35, subrayado:.35, estela:3, punto:.6, remate:3 }, fonts:[] },
   legible:   { label:'Legible', hershey:['allure', 'felix', 'script'], slant:[-.04,.12], rise:[0.008,0.036], xh:[.95,1.05],
                wid:[.94,1.06], ascK:[1,1], descK:[1,1], cap:[2.175,2.61], capW:[.7,.8], keep:[9,9], decay:[1,1], scrib:{ garland:1 },
                fl:{ ola:1.5, lazoFinal:0.55, eco:0.5, subrayado:2.5, retorno:3, estela:2, punto:1, remate:2 },
@@ -1536,6 +1536,7 @@ function munecaAuto(tk, r, want){
    inclinar. famoso: gran lazo abierto e irregular que envuelve la firma desde abajo a la izquierda + un subrayado que sube |
    aguja: entrada larga casi horizontal y un asta-aguja que baja muy por debajo de la línea | barca: lazo bajo, ancho y plano
    que nace al pie de la mayúscula y sale por debajo del nombre en una línea larga que sube. Nunca rayas paralelas. */
+const CAP_SUB = { society: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', brush: 'BRJ', qwandry: 'JL', allure: 'RJLE' };   // (ronda 9b)
 function munecaGesture(raw, form, U, r, cap){
   let X0 = Infinity, X1 = -Infinity, Y0 = Infinity, Y1 = -Infinity; for (const sp of raw) for (const q of sp){ X0 = Math.min(X0, q[0]); X1 = Math.max(X1, q[0]); Y0 = Math.min(Y0, q[1]); Y1 = Math.max(Y1, q[1]); }
   if (!Number.isFinite(X0)) return; const W = Math.max(U, X1 - X0);
@@ -1580,8 +1581,9 @@ function munecaGesture(raw, form, U, r, cap){
   } else if (form.sub === 'barca' && cap){
     const p = [cap.x0 + cap.cw*rf(r, .05, .2), -U*.05], Lw = W*rf(r, .55, .85);
     const dv = U*rf(r, 1.6, 2.1);   // barca redonda: la vuelta de la izquierda es curva, nunca pico
-    raw.push(spline([p, [p[0] - Lw*.2, -U*.8], [p[0] - Lw*.55, -dv], [p[0] - Lw*.85, -dv*1.02], [p[0] - Lw, -dv*.75], [p[0] - Lw*.97, -dv*.45], [p[0] - Lw*.8, -U*.55], [p[0] - Lw*.45, -U*.5],
-      [X0 + W*.55, -U*rf(r, .3, .55)], [X1 + W*rf(r, .1, .25), U*rf(r, .1, .6)]], 7));
+    // (ronda 9b) va por ARRIBA hacia la izquierda, da la vuelta y regresa por DEBAJO: el lazo no se cruza consigo mismo
+    raw.push(spline([p, [p[0] - Lw*.2, -U*.3], [p[0] - Lw*.55, -U*.45], [p[0] - Lw*.85, -U*.55], [p[0] - Lw*1.02, -dv*.55], [p[0] - Lw*.93, -dv*.92], [p[0] - Lw*.7, -dv],
+      [p[0] - Lw*.35, -dv*.95], [X0 + W*.55, -dv*rf(r, .7, .85)], [X1 + W*rf(r, .1, .25), U*rf(r, -.2, .3)]], 7));
   }
 }
 /* garabato de muñeca que sigue a la última letra: ondas que se apagan (guirnalda, ristra apretada, arcada u ola) y un
@@ -2544,14 +2546,16 @@ function build(spec, tokens, cplx){
       P.capK = gig ? rf(rq, 2.1, 2.8) : rf(rq, 1.35, 1.85); P.capK2 = 1 + (P.capK - 1)*rf(rq, .3, .55); P.lowK = gig ? rf(rq, .66, .8) : rf(rq, .78, .92);
       if (exe){ P.capK = rf(rq, 2.1, 2.6); P.lowK = rf(rq, .8, .92); }   // cuerpo legible junto a la capital grande
       P.comp = rf(rq, .8, .94); P.decae = chance(rq, .45) ? rf(rq, .74, .86) : 1; P.gap = rf(rq, .35, .7);
-      P.tuck = gig ? rf(rq, .62, .78) : rf(rq, .74, .92); P.link = form.words.length === 2 && (form.sub === 'latigazo' || chance(rq, .3)); P.dots = form.sub === 'truncado' && chance(rq, .3); P.entry = form.sub === 'estrella' || form.sub === 'latigazo' || (!exe && form.sub !== 'apellidoPrimero' && chance(rq, gig ? .55 : .32)); P.rq = rq; }
+      P.tuck = gig ? rf(rq, .62, .78) : rf(rq, .74, .92); P.link = form.words.length === 2 && (form.sub === 'latigazo' || chance(rq, .3)); P.dots = form.sub === 'truncado' && chance(rq, .3); P.entry = form.sub === 'estrella' || form.sub === 'latigazo' || (!exe && form.sub !== 'apellidoPrimero' && chance(rq, gig ? .45 : .28)); P.rq = rq; }
     const mK = (c, first, wi) => !F.fontio ? 1 : (first && /[A-ZÁÉÍÓÚÑ]/.test(c)) ? (wi ? P.capK2 : P.capK) : P.lowK;
     form.words.forEach((w, wi) => {
       const x0w = x; let first = true;
       if (F.fontio && wi === form.words.length - 1) P.raw0 = raw.length;   // (ronda 9) primer trazo de la última palabra
       const wcs = [...[...w].map(ch => MAP_EXTRA[ch] || ch).join('')], nW = wcs.length; let ci = -1;
       for (const c of wcs){ ci++;   // Ø→O, Æ→AE, ß→ss (la fuente no las trae)
-        const own = HF.g[c], gl = own || HF.g[plain(c)] || HF.g[plain(c).toLowerCase()]; if (!gl) continue;
+        const own = HF.g[c]; let gl = own || HF.g[plain(c)] || HF.g[plain(c).toLowerCase()]; if (!gl) continue;
+        if (F.fontio && first && CAP_SUB[fk] && CAP_SUB[fk].includes(plain(c)) && HFONTS.swiss && HFONTS.swiss.g[plain(c)]){ const HS = HFONTS.swiss, f = (HF.cap || HF.xh*2)/(HS.cap || HS.xh*2), g2 = HS.g[plain(c)];
+          gl = [g2[0]*f, g2[1].map(sp => sp.map(([gx, gy]) => [gx*f, gy*f]))]; }
         const capHere = F.fontio && first && /[A-ZÁÉÍÓÚÑ]/.test(c), dk = F.fontio && !capHere && P.decae < 1 && wi === form.words.length - 1 ? 1 - (1 - P.decae)*clamp(ci/Math.max(1, nW - 1), 0, 1) : 1,
           sc = (1 + rf(r, -.06, .06))*mK(c, first, wi)*dk, sxk = (F.fontio ? (capHere ? 1 : P.comp) : rf(r, .84, 1)), dy = rf(r, -.045, .045) * P.xh, gx0 = x;
         if (capHere && wi === 0 && capRaw < 0) capRaw = raw.length;
@@ -2586,19 +2590,33 @@ function build(spec, tokens, cplx){
           // la letra continúa a la anterior si la pluma ya está ahí (cursiva): un trazo, no dos
           if (prev && dist(prev[prev.length-1], sp[0]) < P.xh*.09) for (const q of sp.slice(1)) prev.push(q); else { raw.push(sp.slice()); if (capHere) raw[raw.length - 1]._cap = 1; }
         }
-        x += gl[0]*k*(capHere ? 1 + (sc - 1)*(wi ? 1 : P.tuck) : sc*(F.fontio ? P.comp : 1));
+        x += gl[0]*k*(capHere ? 1 + (sc - 1)*(wi || nW < 2 ? 1 : P.tuck) : sc*(F.fontio ? P.comp : 1));
       }
       lines.push({ x0: x0w, x1: x, lx0: x0w, lx1: x, base: 0 });
       x += (HF.g[' '] ? HF.g[' '][0] : HF.xh)*k*rf(r, .75, 1.15)*(F.fontio ? P.gap : 1);
     });
     if (F.fontio && raw.length){ const U = P.xh, rq = P.rq;   // (ronda 9) entrada larga hacia la mayúscula y garabato final
+      { const sx = (a, b, c, d) => { const o = (p, q, r) => (q[0]-p[0])*(r[1]-p[1]) - (q[1]-p[1])*(r[0]-p[0]); return o(a, b, c)*o(a, b, d) < 0 && o(c, d, a)*o(c, d, b) < 0; };   // (ronda 9b) sin rizos chicos (tumorcitos) en las puntas de la mayúscula
+        for (const sp of raw){ if (!sp._cap || sp.length < 8) continue; const n = sp.length, lim = Math.max(4, Math.floor(n*.3));
+          let cutA = -1; for (let i = 0; i < lim && cutA < 0; i++) for (let j = i + 2; j < lim; j++) if (sx(sp[i], sp[i+1], sp[j], sp[j+1])){ let w = 0; for (let t = i; t <= j; t++) w = Math.max(w, dist(sp[i], sp[t])); if (w < U*.7) cutA = j; break; }
+          if (cutA > 0) sp.splice(0, cutA);
+          const m = sp.length; let cutB = -1; for (let i = m - 2; i > m - lim && cutB < 0; i--) for (let j = i - 2; j > m - lim; j--) if (sx(sp[i], sp[i+1], sp[j], sp[j+1])){ let w = 0; for (let t = j; t <= i; t++) w = Math.max(w, dist(sp[i], sp[t])); if (w < U*.7) cutB = j + 1; break; }
+          if (cutB > 0) sp.length = cutB;
+          // ganchos cerrados en las puntas (pie de R, D, B): si en el primer/último tramo la pluma gira más de ~110°, se corta en el giro
+          for (const end of [0, 1]){ const q = end ? sp.slice().reverse() : sp; let y0 = Infinity, y1 = -Infinity; for (const a of q){ y0 = Math.min(y0, a[1]); y1 = Math.max(y1, a[1]); }
+            const lim2 = Math.max(U*.45, (y1 - y0)*.12); let acc = 0, tot = 0, km = -1, mx = 0;
+            for (let i = 1; i < q.length - 1 && acc < lim2; i++){ acc += dist(q[i-1], q[i]); const a1 = Math.atan2(q[i][1]-q[i-1][1], q[i][0]-q[i-1][0]), a2 = Math.atan2(q[i+1][1]-q[i][1], q[i+1][0]-q[i][0]);
+              let da = Math.abs(a2 - a1); if (da > Math.PI) da = TAU - da; tot += da; if (da > mx){ mx = da; km = i; } }
+            if (tot > 1.9 && km > 0 && q.length - km > 4){ if (end) sp.length = sp.length - km; else sp.splice(0, km); } } } }
       if (P.entry && capRaw >= 0 && raw[capRaw] && raw[capRaw].length > 2){ const sp = raw[capRaw], p0 = sp[0]; let xl = Infinity; for (const q of sp) xl = Math.min(xl, q[0]);
         if (p0[0] < xl + U*.6 && p0[1] < U*1.2){ const L = U*rf(rq, 1.4, 2.8);
           // (idea de Fontio «Estrella») a veces la entrada es un gran lazo abierto que pasa por debajo de la mayúscula
           const ent = form.sub === 'latigazo' ? [[p0[0] - L*1.7, p0[1] + U*rf(rq, .2, .6)], [p0[0] - L*.8, p0[1] + U*rf(rq, .05, .25)], p0]
-            : form.sub === 'estrella' || chance(rq, .4) ? [[p0[0] + U*rf(rq, .9, 1.6), -U*rf(rq, .55, .8)], [p0[0] - L*.35, -U*rf(rq, .9, 1.2)], [p0[0] - L, -U*rf(rq, .2, .45)], [p0[0] - L*.55, p0[1] + U*rf(rq, .05, .3)], p0]
+            : form.sub === 'estrella' || chance(rq, .2) ? [[p0[0] + U*rf(rq, .9, 1.6), -U*rf(rq, .55, .8)], [p0[0] - L*.35, -U*rf(rq, 1.15, 1.4)], [p0[0] - L*.82, -U*rf(rq, 1.05, 1.25)], [p0[0] - L*1.02, -U*rf(rq, .45, .6)], [p0[0] - L*.9, p0[1] + U*rf(rq, .05, .2)], [p0[0] - L*.5, p0[1] + U*rf(rq, .15, .35)], p0]
             : [[p0[0] - L, p0[1] - U*rf(rq, .25, .7)], [p0[0] - L*.45, p0[1] - U*rf(rq, .05, .25)], p0];
-          raw[capRaw] = spline(ent, 8).concat(sp.slice(1)); } }
+          const es = spline(ent, 8), cut = Math.max(2, Math.floor(es.length*.85)), segX = (a, b, c, d) => { const o = (p, q, r) => (q[0]-p[0])*(r[1]-p[1]) - (q[1]-p[1])*(r[0]-p[0]); return o(a, b, c)*o(a, b, d) < 0 && o(c, d, a)*o(c, d, b) < 0; };
+          let cross = false; for (let i = 0; i < cut - 1 && !cross; i++) for (let j = 2; j < sp.length - 1 && !cross; j++) if (segX(es[i], es[i+1], sp[j], sp[j+1])) cross = true;   // (ronda 9b) la entrada nunca atraviesa la mayúscula
+          if (!cross) raw[capRaw] = es.concat(sp.slice(1)); } }
       if (P.link && P.raw0 > 0 && raw[P.raw0]){ const A = raw[P.raw0 - 1], B = raw[P.raw0], a = A[A.length - 1], b0 = B[0];   // idea tomada de Fontio: las palabras unidas por un latigazo bajo
         if (a[1] < U*.5 && b0[0] - a[0] > U*.35 && b0[1] < U*1.4){ const lo = Math.min(a[1], 0) - U*rf(rq, .12, .3);
           raw[P.raw0 - 1] = A.concat(spline([a, [a[0] + (b0[0] - a[0])*.3, lo], [a[0] + (b0[0] - a[0])*.75, lo + U*.05], b0], 8).slice(1), B.slice(1)); raw.splice(P.raw0, 1); P.raw0--; } }
