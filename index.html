@@ -1542,23 +1542,41 @@ function munecaGesture(raw, form, U, r, cap){
   if (form.sub === 'famoso'){
     // óvalo inclinado y aplanado que nace abajo a la izquierda, pasa por encima de la capital, baja por la derecha y regresa
     // hacia la izquierda por debajo del nombre (un solo gesto abierto; nunca cerrado ni perfecto)
-    const H = Y1 - Math.min(Y0, 0), cx = X0 + W*rf(r, .5, .62), cy = Math.min(Y0, 0) + H*rf(r, .48, .58), rx = W*rf(r, .5, .62) + U*.6, ry = H*rf(r, .26, .34), tl = rf(r, .28, .42), ph = rf(r, 0, TAU), am = rf(r, .015, .035);
-    const a0 = Math.PI*rf(r, 1.02, 1.12), a1 = -Math.PI*rf(r, .3, .42), N = 14, pts = [];
+    const H = Y1 - Math.min(Y0, 0), tl = rf(r, .2, .34), xl = cap ? cap.x0 + cap.cw*rf(r, .7, .95) : X0 + W*.3, xr = X1 + U*rf(r, .5, 1.1),   // el óvalo nace DENTRO de la mayúscula (no corre junto a su asta) y cubre el resto
+      cx = (xl + xr)/2, cy = Math.min(Y0, 0) + H*rf(r, .55, .66), rx = (xr - xl)/2/Math.cos(tl), ry = H*rf(r, .26, .34), ph = rf(r, 0, TAU), am = rf(r, .015, .035);
+    const a0 = Math.PI*rf(r, 1.02, 1.1), a1 = -Math.PI*rf(r, .28, .38), N = 14, pts = [];
     for (let i = 0; i <= N; i++){ const a = a0 + (a1 - a0)*i/N, k = 1 + am*Math.sin(a + ph), ex = Math.cos(a)*rx*k, ey = Math.sin(a)*ry*k*(a < 0 ? .85 : 1);
       pts.push([cx + ex*Math.cos(tl) - ey*Math.sin(tl), cy + ex*Math.sin(tl) + ey*Math.cos(tl)]); }
-    const e = pts[pts.length - 1], back = rx*rf(r, .35, .6);
-    pts.push([e[0] - back*.5, e[1] - U*rf(r, .05, .2)], [e[0] - back, e[1] - U*rf(r, -.05, .2)]);
+    const e = pts[pts.length - 1], pv = pts[pts.length - 2], fl = rx*rf(r, .1, .18);   // remate corto que se apaga: sin regreso que tache el nombre ni pise la barra
+    pts.push([e[0] + (e[0] - pv[0])*.5 - fl*.6, e[1] + (e[1] - pv[1])*.5 - U*.15]);
     raw.push(spline(pts, 6));
-  } else if (form.sub === 'aguja' && cap && cap.letter === 'A'){
-    for (let j = raw.length - 1; j >= 0; j--) if (raw[j]._cap) raw.splice(j, 1);
-    const L = U*rf(r, 3, 5.2), ax = cap.x0 + cap.cw*rf(r, .45, .6), ay = cap.cs*rf(r, .95, 1.08), y0 = cap.cs*rf(r, .18, .35);
-    raw.unshift(spline([[cap.x0 - L, y0 - U*rf(r, .15, .4)], [ax - cap.cs*.3, y0 + U*rf(r, 0, .1)], [ax - cap.cs*.08, ay*.62], [ax, ay], [ax - cap.cs*.13, ay*.3], [ax - cap.cs*.22, -U*rf(r, 1.6, 2.6)]], 8));
-    raw.push(spline([[ax + cap.cs*.02, ay*.82], [cap.x0 + cap.cw*.8, U*.75], [cap.x0 + cap.cw*.9, U*.38]], 8));   // la pierna se apaga antes del cuerpo
   } else if (form.sub === 'aguja' && cap){
-    const L = U*rf(r, 3, 5.2), y0 = cap.cs*rf(r, .22, .42);
-    raw.unshift(spline([[cap.x0 - L, y0 - U*rf(r, .15, .45)], [cap.x0 - L*.45, y0 - U*rf(r, 0, .12)], [cap.x0 + cap.cw*.22, y0 + U*.12]], 8));
-    const ax = cap.x0 + cap.cw*rf(r, .5, .7), ay = cap.cs*rf(r, 1, 1.12);
-    raw.push(spline([[ax, ay], [ax - cap.cs*.1, cap.cs*.4], [ax - cap.cs*.17, 0], [ax - cap.cs*.24, -U*rf(r, 1.6, 2.6)]], 8));
+    // (ronda 9b) la mayúscula se queda ENTERA (se lee con cualquier letra); su asta que baja a la línea se alarga como aguja
+    // por debajo, siguiendo su propia dirección (sin trazos sueltos encima), y una entrada ondulada larga nace de su arranque
+    const cs = raw.filter(q => q._cap); let ap = null;
+    for (const q of cs) for (let i = 0; i < q.length; i++) if (!ap || q[i][1] > ap.q[ap.i][1]) ap = { q, i };
+    // asta que baja desde la cima (a la derecha o a la izquierda): se mide su dirección entre 45 % y 12 % de la altura y desde ahí
+    // sigue recta por debajo de la línea como un trazo aparte pero colineal (se ve como la misma asta que atraviesa la base)
+    if (ap){ const q = ap.q, n = q.length, legs = [];
+      for (const dir of [1, -1]){ let j = ap.i; while (j + dir >= 0 && j + dir < n && q[j + dir][1] <= q[j][1]) j += dir;
+        if (j === ap.i || q[j][1] > cap.cs*.25) continue;
+        let ja = -1, jb = -1; for (let t = ap.i; t !== j + dir; t += dir){ if (ja < 0 && q[t][1] <= cap.cs*.3) ja = t; if (jb < 0 && q[t][1] <= cap.cs*.12) jb = t; }
+        if (ja < 0 || jb < 0 || ja === jb) continue;
+        let dx = q[jb][0] - q[ja][0], dy = q[jb][1] - q[ja][1]; const d = Math.hypot(dx, dy) || 1; dx /= d; dy /= d;
+        if (dy <= -.6) legs.push({ e: q[jb], dx, dy, jb, dir }); }
+      legs.sort((u, v) => u.dy - v.dy);
+      if (legs.length){ const { e, dx, dy, jb, dir } = legs[0], L = (e[1] + U*rf(r, 1.5, 2.4))/(-dy), bend = U*rf(r, -.04, .04), nd = [];
+        for (const t of [.35, .7, 1]) nd.push([e[0] + dx*L*t + bend*t*t, e[1] + dy*L*t]);
+        // el asta SIGUE en la aguja sin levantar la pluma (sin costura de tinta); lo que venía después (gancho, letra siguiente)
+        // queda como trazo aparte que arranca en el mismo punto
+        const rest = dir > 0 ? q.slice(jb) : q.slice(0, jb + 1);
+        if (dir > 0){ q.length = jb + 1; q.push(...nd); } else { q.splice(0, jb); q.unshift(...nd.reverse()); }
+        if (rest.length > 2){ rest._cap = 1; raw.push(rest); } } }
+    const q0 = cs[0];
+    if (q0 && q0[0][1] < cap.cs*.55){   // entrada: onda larga que se une al arranque de la mayúscula (un solo trazo)
+      const s0 = q0[0], L = U*rf(r, 2.6, 4.2), yb = s0[1] - U*rf(r, .1, .35);
+      const lead = [[s0[0] - L, yb + U*rf(r, .1, .3)], [s0[0] - L*.62, yb - U*rf(r, .1, .25)], [s0[0] - L*.28, yb + U*rf(r, 0, .15)]];
+      q0.unshift(...lead); }
   } else if (form.sub === 'barca' && cap){
     const p = [cap.x0 + cap.cw*rf(r, .05, .2), -U*.05], Lw = W*rf(r, .55, .85);
     const dv = U*rf(r, 1.6, 2.1);   // barca redonda: la vuelta de la izquierda es curva, nunca pico
@@ -2520,7 +2538,7 @@ function build(spec, tokens, cplx){
   if (F.hershey){
     // Legible con fuente de UNA línea: los glifos son trazos de pluma (mismo grosor), unidos donde se tocan; luego pasan por
     // las mismas rúbricas, control anti-tachado y ranking que el resto
-    const fk = pick(r, F.fontio && form.sub === 'famoso' ? ['swiss', 'capitol', 'allure', 'swiss'] : F.hershey), HF = HFONTS[fk], k = P.xh / HF.xh * P.wid, ky = P.xh / HF.xh, plain = c => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const fk = pick(r, F.fontio && form.sub === 'famoso' ? ['swiss'] : F.hershey), HF = HFONTS[fk], k = P.xh / HF.xh * P.wid, ky = P.xh / HF.xh, plain = c => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const raw = [], lines = [], capsAll = [], marks = []; let x = 0, capRaw = -1;
     if (F.fontio){ const rq = mulberry((spec.seed ^ 0x2545f491) >>> 0 || 13), gig = ['gigante', 'estrella', 'degradado', 'famoso', 'aguja', 'barca'].includes(form.sub), exe = ['famoso', 'aguja', 'barca'].includes(form.sub);   // (ronda 9)
       P.capK = gig ? rf(rq, 2.1, 2.8) : rf(rq, 1.35, 1.85); P.capK2 = 1 + (P.capK - 1)*rf(rq, .3, .55); P.lowK = gig ? rf(rq, .66, .8) : rf(rq, .78, .92);
