@@ -1,6 +1,6 @@
 # HazmeMiFirma
 
-Generador de firmas online: escribes tu nombre y el motor propone doce diseños de firma de trazo fino y continuo.
+Generador de firmas online: escribes tu nombre y el motor propone doce diseños de firma de trazo continuo, con pluma de presión o fina.
 Todo se calcula en el navegador; no hay servidor ni base de datos y ningún dato del usuario sale de su equipo.
 La única excepción es el formulario de `contacto.html`, que envía el mensaje mediante Web3Forms solo cuando la persona pulsa «Enviar».
 
@@ -13,6 +13,8 @@ La única excepción es el formulario de `contacto.html`, que envía el mensaje 
 - `_headers`: cabeceras de seguridad para Cloudflare Pages (CSP, X-Frame-Options, etc.).
 - `robots.txt`, `sitemap.xml`, `og-image.png`, iconos y `site.webmanifest`: SEO y vista previa.
 - `fonts/`: Hanken Grotesk (SIL Open Font License 1.1, ver `fonts/OFL.txt`), servida desde el propio sitio.
+- Trazos de letra del motor (dentro de `index.html`): fuentes de una línea EMS Allure, Felix, Swiss, Brush, Society, Capitol, Qwandry e Invite de Sheldon B. Michaels (SIL Open Font License 1.1; derivadas de Allura, Felipa, Italianno, Alex Brush, Mrs Saint Delafield, Sacramento, Qwigley y Tangerine; conversión SVG de Windell H. Oskay, gitlab.com/oskay/svg-fonts) y Hershey Script (dominio público).
+- `firma-con-dos-apellidos.html`, `firma-para-el-ine.html`, `como-hacer-una-firma.html`, `ideas-de-firmas.html`: guías; ejemplos en `img/guias/` e `img/ideas/`.
 
 ## Despliegue
 
