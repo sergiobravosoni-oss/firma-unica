@@ -1213,7 +1213,7 @@ Object.assign(HFONTS, EMS9);   // (ronda 9)
 })();
 FAM_KEYS.forEach(k => { FAMILIES[k].key = k; });
 const MODE_LABEL = { autografo:'autógrafo', dibujada:'tu trazo', completo:'nombre completo', nombreGarabato:'nombre + apellido rápido', inicialGarabato:'inicial + garabato',
-  inicialApellido:'inicial + apellido', muneca:'letras + garabato', munecaAuto:'autógrafo de muñeca', iniciales:'iniciales', abreviada:'abreviada', apellido:'apellido', monograma:'monograma', inicial:'inicial', texto:'', gesto:'inicial + gesto', libre:'rúbrica libre' };
+  inicialApellido:'inicial + apellido', muneca:'letras + garabato', munecaAuto:'autógrafo de ejecutivo', iniciales:'iniciales', abreviada:'abreviada', apellido:'apellido', monograma:'monograma', inicial:'inicial', texto:'', gesto:'inicial + gesto', libre:'rúbrica libre' };
 
 /* Complejidad (0-4): cuántas rúbricas, de qué nivel, y cuánto adorno lleva la mayúscula.
    Orden en que una firma real se complica: subrayado → retorno → punto → inicial adornada → lazos/zigzag → envolvente → cruces/espiral */
@@ -1493,7 +1493,7 @@ function sigTokens(t, seed){
    inicial + apellido, nombre completo, mayúscula gigante con el resto pequeño, nombre + apellido que se vuelve garabato,
    nombre + inicial, abreviado, apellido primero y dos iniciales + apellido. Casi todas terminan en garabato de muñeca. */
 function chooseMunecaForm(tk, r, force){
-  if (force === 'autografoM') return munecaAuto(tk, r);
+  if (force && String(force).startsWith('autografoM')) return munecaAuto(tk, r, String(force).split(':')[1]);
   const U = tk.units ? tk.units.map(u => u.core) : tk.slice(), g = tk[0], s2 = tk.length > 1 ? tk[tk.length - 1] : null;
   const I = w => [...w][0].toLocaleUpperCase('es'), cut = (w, n) => [...w].slice(0, n).join('');
   const form = { mode:'muneca', words:[], tail:false, sub:'' };
@@ -1522,13 +1522,49 @@ function chooseMunecaForm(tk, r, force){
 /* (ronda 9) autógrafo de muñeca: ideas de los autógrafos de Fontio hechas con nuestras piezas.
    degradado: la inicial y 1–2 letras se vuelven onda larga | latigazo: entrada larga y baja, palabras unidas, apellido cortado |
    estrella: mayúscula gigante con lazo abierto de entrada que pasa por debajo. */
-function munecaAuto(tk, r){
+function munecaAuto(tk, r, want){
   const g = tk[0], s2 = tk.length > 1 ? tk[tk.length - 1] : null, I = w => [...w][0].toLocaleUpperCase('es'), cut = (w, n) => [...w].slice(0, n).join('');
-  const sub = wpick(r, { degradado: 1.3, latigazo: s2 ? 1 : 0, estrella: 1 }), form = { mode:'munecaAuto', words:[], tail:true, sub, auto:true };
+  const W0 = { degradado: .9, latigazo: s2 ? .9 : 0, estrella: .9, famoso: 1.4, aguja: 1.3, barca: 1.1 }, sub0 = wpick(r, W0), sub = want && W0[want] ? want : sub0, form = { mode:'munecaAuto', words:[], tail:true, sub, auto:true };
   if (sub === 'degradado') form.words = s2 && chance(r, .45) ? [I(g), cut(s2, ri(r, 2, 3))] : [cut(g, ri(r, 2, 3))];
   else if (sub === 'latigazo') form.words = [cut(g, Math.max(2, Math.min([...g].length, ri(r, 3, 5)))), cut(s2, Math.max(2, Math.min([...s2].length, ri(r, 3, 5))))];
+  else if (sub === 'famoso') form.words = [cut(g, ri(r, 2, 4))];
+  else if (sub === 'aguja'){ form.words = s2 ? [I(g) + s2.toLocaleLowerCase('es')] : [g]; form.tail = chance(r, .4); }
   else form.words = s2 ? [g, cut(s2, Math.max(2, Math.min([...s2].length, ri(r, 3, 6))))] : [g];
   return form;
+}
+/* (ronda 9) gestos grandes de los autógrafos «de ejecutivo» (ideas de Fontio: Famoso, Aguja, Estrella), en coordenadas sin
+   inclinar. famoso: gran lazo abierto e irregular que envuelve la firma desde abajo a la izquierda + un subrayado que sube |
+   aguja: entrada larga casi horizontal y un asta-aguja que baja muy por debajo de la línea | barca: lazo bajo, ancho y plano
+   que nace al pie de la mayúscula y sale por debajo del nombre en una línea larga que sube. Nunca rayas paralelas. */
+function munecaGesture(raw, form, U, r, cap){
+  let X0 = Infinity, X1 = -Infinity, Y0 = Infinity, Y1 = -Infinity; for (const sp of raw) for (const q of sp){ X0 = Math.min(X0, q[0]); X1 = Math.max(X1, q[0]); Y0 = Math.min(Y0, q[1]); Y1 = Math.max(Y1, q[1]); }
+  if (!Number.isFinite(X0)) return; const W = Math.max(U, X1 - X0);
+  if (form.sub === 'famoso'){
+    // óvalo inclinado y aplanado que nace abajo a la izquierda, pasa por encima de la capital, baja por la derecha y regresa
+    // hacia la izquierda por debajo del nombre (un solo gesto abierto; nunca cerrado ni perfecto)
+    const H = Y1 - Math.min(Y0, 0), cx = X0 + W*rf(r, .5, .62), cy = Math.min(Y0, 0) + H*rf(r, .48, .58), rx = W*rf(r, .5, .62) + U*.6, ry = H*rf(r, .26, .34), tl = rf(r, .28, .42), ph = rf(r, 0, TAU), am = rf(r, .015, .035);
+    const a0 = Math.PI*rf(r, 1.02, 1.12), a1 = -Math.PI*rf(r, .3, .42), N = 14, pts = [];
+    for (let i = 0; i <= N; i++){ const a = a0 + (a1 - a0)*i/N, k = 1 + am*Math.sin(a + ph), ex = Math.cos(a)*rx*k, ey = Math.sin(a)*ry*k*(a < 0 ? .85 : 1);
+      pts.push([cx + ex*Math.cos(tl) - ey*Math.sin(tl), cy + ex*Math.sin(tl) + ey*Math.cos(tl)]); }
+    const e = pts[pts.length - 1], back = rx*rf(r, .35, .6);
+    pts.push([e[0] - back*.5, e[1] - U*rf(r, .05, .2)], [e[0] - back, e[1] - U*rf(r, -.05, .2)]);
+    raw.push(spline(pts, 6));
+  } else if (form.sub === 'aguja' && cap && cap.letter === 'A'){
+    for (let j = raw.length - 1; j >= 0; j--) if (raw[j]._cap) raw.splice(j, 1);
+    const L = U*rf(r, 3, 5.2), ax = cap.x0 + cap.cw*rf(r, .45, .6), ay = cap.cs*rf(r, .95, 1.08), y0 = cap.cs*rf(r, .18, .35);
+    raw.unshift(spline([[cap.x0 - L, y0 - U*rf(r, .15, .4)], [ax - cap.cs*.3, y0 + U*rf(r, 0, .1)], [ax - cap.cs*.08, ay*.62], [ax, ay], [ax - cap.cs*.13, ay*.3], [ax - cap.cs*.22, -U*rf(r, 1.6, 2.6)]], 8));
+    raw.push(spline([[ax + cap.cs*.02, ay*.82], [cap.x0 + cap.cw*.8, U*.75], [cap.x0 + cap.cw*.9, U*.38]], 8));   // la pierna se apaga antes del cuerpo
+  } else if (form.sub === 'aguja' && cap){
+    const L = U*rf(r, 3, 5.2), y0 = cap.cs*rf(r, .22, .42);
+    raw.unshift(spline([[cap.x0 - L, y0 - U*rf(r, .15, .45)], [cap.x0 - L*.45, y0 - U*rf(r, 0, .12)], [cap.x0 + cap.cw*.22, y0 + U*.12]], 8));
+    const ax = cap.x0 + cap.cw*rf(r, .5, .7), ay = cap.cs*rf(r, 1, 1.12);
+    raw.push(spline([[ax, ay], [ax - cap.cs*.1, cap.cs*.4], [ax - cap.cs*.17, 0], [ax - cap.cs*.24, -U*rf(r, 1.6, 2.6)]], 8));
+  } else if (form.sub === 'barca' && cap){
+    const p = [cap.x0 + cap.cw*rf(r, .05, .2), -U*.05], Lw = W*rf(r, .55, .85);
+    const dv = U*rf(r, 1.6, 2.1);   // barca redonda: la vuelta de la izquierda es curva, nunca pico
+    raw.push(spline([p, [p[0] - Lw*.2, -U*.8], [p[0] - Lw*.55, -dv], [p[0] - Lw*.85, -dv*1.02], [p[0] - Lw, -dv*.75], [p[0] - Lw*.97, -dv*.45], [p[0] - Lw*.8, -U*.55], [p[0] - Lw*.45, -U*.5],
+      [X0 + W*.55, -U*rf(r, .3, .55)], [X1 + W*rf(r, .1, .25), U*rf(r, .1, .6)]], 7));
+  }
 }
 /* garabato de muñeca que sigue a la última letra: ondas que se apagan (guirnalda, ristra apretada, arcada u ola) y un
    latigazo de salida que sube. Coordenadas sin inclinar (la inclinación se aplica después a toda la firma). */
@@ -2484,12 +2520,13 @@ function build(spec, tokens, cplx){
   if (F.hershey){
     // Legible con fuente de UNA línea: los glifos son trazos de pluma (mismo grosor), unidos donde se tocan; luego pasan por
     // las mismas rúbricas, control anti-tachado y ranking que el resto
-    const fk = pick(r, F.hershey), HF = HFONTS[fk], k = P.xh / HF.xh * P.wid, ky = P.xh / HF.xh, plain = c => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const fk = pick(r, F.fontio && form.sub === 'famoso' ? ['swiss', 'capitol', 'allure', 'swiss'] : F.hershey), HF = HFONTS[fk], k = P.xh / HF.xh * P.wid, ky = P.xh / HF.xh, plain = c => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const raw = [], lines = [], capsAll = [], marks = []; let x = 0, capRaw = -1;
-    if (F.fontio){ const rq = mulberry((spec.seed ^ 0x2545f491) >>> 0 || 13), gig = form.sub === 'gigante' || form.sub === 'estrella' || form.sub === 'degradado';   // (ronda 9)
+    if (F.fontio){ const rq = mulberry((spec.seed ^ 0x2545f491) >>> 0 || 13), gig = ['gigante', 'estrella', 'degradado', 'famoso', 'aguja', 'barca'].includes(form.sub), exe = ['famoso', 'aguja', 'barca'].includes(form.sub);   // (ronda 9)
       P.capK = gig ? rf(rq, 2.1, 2.8) : rf(rq, 1.35, 1.85); P.capK2 = 1 + (P.capK - 1)*rf(rq, .3, .55); P.lowK = gig ? rf(rq, .66, .8) : rf(rq, .78, .92);
+      if (exe){ P.capK = rf(rq, 2.1, 2.6); P.lowK = rf(rq, .8, .92); }   // cuerpo legible junto a la capital grande
       P.comp = rf(rq, .8, .94); P.decae = chance(rq, .45) ? rf(rq, .74, .86) : 1; P.gap = rf(rq, .35, .7);
-      P.tuck = gig ? rf(rq, .62, .78) : rf(rq, .74, .92); P.link = form.words.length === 2 && (form.sub === 'latigazo' || chance(rq, .3)); P.dots = form.sub === 'truncado' && chance(rq, .3); P.entry = form.sub === 'estrella' || form.sub === 'latigazo' || (form.sub !== 'apellidoPrimero' && chance(rq, gig ? .55 : .32)); P.rq = rq; }
+      P.tuck = gig ? rf(rq, .62, .78) : rf(rq, .74, .92); P.link = form.words.length === 2 && (form.sub === 'latigazo' || chance(rq, .3)); P.dots = form.sub === 'truncado' && chance(rq, .3); P.entry = form.sub === 'estrella' || form.sub === 'latigazo' || (!exe && form.sub !== 'apellidoPrimero' && chance(rq, gig ? .55 : .32)); P.rq = rq; }
     const mK = (c, first, wi) => !F.fontio ? 1 : (first && /[A-ZÁÉÍÓÚÑ]/.test(c)) ? (wi ? P.capK2 : P.capK) : P.lowK;
     form.words.forEach((w, wi) => {
       const x0w = x; let first = true;
@@ -2529,7 +2566,7 @@ function build(spec, tokens, cplx){
         for (const sp of subs){
           const prev = raw[raw.length-1];
           // la letra continúa a la anterior si la pluma ya está ahí (cursiva): un trazo, no dos
-          if (prev && dist(prev[prev.length-1], sp[0]) < P.xh*.09) for (const q of sp.slice(1)) prev.push(q); else raw.push(sp.slice());
+          if (prev && dist(prev[prev.length-1], sp[0]) < P.xh*.09) for (const q of sp.slice(1)) prev.push(q); else { raw.push(sp.slice()); if (capHere) raw[raw.length - 1]._cap = 1; }
         }
         x += gl[0]*k*(capHere ? 1 + (sc - 1)*(wi ? 1 : P.tuck) : sc*(F.fontio ? P.comp : 1));
       }
@@ -2549,7 +2586,8 @@ function build(spec, tokens, cplx){
           raw[P.raw0 - 1] = A.concat(spline([a, [a[0] + (b0[0] - a[0])*.3, lo], [a[0] + (b0[0] - a[0])*.75, lo + U*.05], b0], 8).slice(1), B.slice(1)); raw.splice(P.raw0, 1); P.raw0--; } }
       if (P.dots && !form.tail){ let xe = -Infinity; for (const sp of raw) for (const q of sp) xe = Math.max(xe, q[0]); for (let j = 0; j < 3; j++) P.dotPts = (P.dotPts || []).concat([[xe + U*(.45 + j*.32), U*(.05 + j*.06)]]); }
       if (form.tail){ let li = -1, bxx = -Infinity; raw.forEach((sp, i) => { if (i < (P.raw0 || 0)) return; const e = sp[sp.length - 1], sc2 = e[0] - 2.5*Math.max(0, e[1] - U*.55); if (sp.length > 2 && sc2 > bxx){ bxx = sc2; li = i; } });
-        if (li >= 0){ const t = munecaTail(raw[li], U*P.lowK, rq, form.sub === 'degradado' || form.sub === 'latigazo'); raw[li] = raw[li].concat(t.slice(1)); } } }
+        if (li >= 0){ const t = munecaTail(raw[li], U*P.lowK, rq, form.sub === 'degradado' || form.sub === 'latigazo'); raw[li] = raw[li].concat(t.slice(1)); } }
+      if (form.auto) munecaGesture(raw, form, U, rq, capsAll[0]); }
     for (const s of raw){ const sm = s.length > 2 ? spline(s, 6) : s; strokes.push({ c: s.length > 2 ? handWobble(sm, r, P.xh*.024) : sm, name: true }); lastMain = strokes.length - 1; }
     for (const m of marks) strokes.push({ c: m, accent: true });
     if (F.fontio && P.dotPts) for (const q of P.dotPts) strokes.push({ c: [q], dot: true });   // (ronda 9) puntos suspensivos
@@ -2634,6 +2672,7 @@ function build(spec, tokens, cplx){
   { const u = rF(); if (C.p0 && u < C.p0) n = 0; else if (C.p2 && u > 1 - C.p2) n = 2; }
   if (nameLen <= 2 && n < 1) n = 1;
   if (form.mode === 'monograma') n = Math.min(n, 1);
+  if (form.auto) n = ['famoso', 'aguja', 'barca'].includes(form.sub) ? 0 : Math.min(n, 1);   // (ronda 9) el gesto grande ya es la rúbrica
   if (P.plan === 'nombre' || P.plan === 'inicial' || P.plan === 'moderna') n = Math.min(n, 1);   // un solo protagonista
   if (P.plan === 'rubrica' && n < 1 && cplx >= 1) n = 1;
   if (P.plan === 'expresiva' && n < 1) n = 1;   // la casilla creativa siempre lleva un gesto   // dos iniciales entrelazadas ya son densas: una sola rúbrica
@@ -2712,7 +2751,8 @@ function build(spec, tokens, cplx){
     strokes.push({ c: handWobble(hand([[xs, y + U*.1], [xs + L*.35, y - U*.12], [xs + L*.7, y - U*.06], [xe, y + U*rf(rF, .2, .45)]], rF), rF, U*.02) });
     used.push('subrayado'); fallback = true;
   }
-  const geom = finalize(strokes.filter(s => s.c.length >= 2).map(s => ({ ...s, c: s.c.map(shear) })), text, F, spec.seed);
+  FIN_U = F.text ? 0 : b.U;   // (ronda 9)
+  const geom = finalize(strokes.filter(s => s.c.length >= 2).map(s => ({ ...s, c: s.c.map(shear) })), text, F, spec.seed); FIN_U = 0;
   geom.relax = F.text ? null : relaxStraights(geom, b.U*geom.fit.s);   // rectas encimadas/paralelas → curvas; agujas → lazos
   refit(geom);
   if (b.stacked) used.unshift('apilada');
@@ -3103,6 +3143,7 @@ function refit(g, m = 24){
   g.fit.s *= k; g.fit.ox = W/2 + (g.fit.ox - cx)*k; g.fit.oy = H/2 + (g.fit.oy - cy)*k;
 }
 /* Coordenadas locales → píxeles; grosor de pluma */
+let FIN_U = 0;   // (ronda 9) altura de x en unidades locales (0 = suavizado fijo)
 function finalize(strokes, text, F, seed){
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
   const add = (x, y) => { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; };
@@ -3117,7 +3158,7 @@ function finalize(strokes, text, F, seed){
     if (st.dot){ const p = mapped[0]; px = [p, [p[0] + .4, p[1] + .2]]; }   // punto: una gota mínima de tinta
     else {
       px = resample(mapped, STEP); if (px.length < 2) continue;
-      px = resample(smoothLine(px, 2.2), STEP);          // quita cualquier micro-quiebre restante
+      px = resample(smoothLine(px, FIN_U ? clamp(.09*FIN_U*s/STEP, 2.2, 5) : 2.2), STEP);          // quita cualquier micro-quiebre restante
       if (px.length < 2) continue;
     }
     out.push({ pts: px, n0: total }); total += px.length;
@@ -3158,7 +3199,7 @@ function strokePath(path, pts, cnt, start = 0){
 /* (ronda 9) Pluma con presión. El trazo central es el mismo; sólo cambia cómo se entinta:
    boli: más ancho en bajadas y curvas, puntas que se afinan (razón grueso/fino ≈ 2.5) | gruesa: igual, más cargada |
    plumilla: ancho según el ángulo de una plumilla fija (grueso/fino ≈ 6) | fina: un solo grosor, como antes. */
-const PEN_STY = { boli:{ k:1.75, con:.6, dn:.9, tap:1 }, gruesa:{ k:2.5, con:.66, dn:.9, tap:1.15 }, plumilla:{ k:1.15, lo:.24, hi:2.05, nib:.62, tap:8 }, fina:null };
+const PEN_STY = { boli:{ k:2.05, con:.6, dn:1.35, up:.36, tap:1 }, gruesa:{ k:2.8, con:.66, dn:1.25, up:.3, tap:1.15 }, plumilla:{ k:1.15, lo:.24, hi:2.05, nib:.62, tap:8 }, fina:null };
 let PEN_STYLE = 'boli';
 /* Ancho relativo a lo largo del trazo (escrito para este sitio; la idea —tinta según curvatura, bajadas y puntas— es la de
    cualquier pluma de presión): curvas cerradas → más tinta, rectas → menos; al bajar, más cargado; entra y sale afilado. */
@@ -3182,7 +3223,7 @@ function inkW(pts, sty){
   const kn = Math.max(3, Math.round(L/(U*1.2))), nz = []; for (let i = 0; i <= kn; i++) nz.push(rnd()*2 - 1);
   const noise = t => { const x = clamp(t, 0, .99999)*kn, i = Math.floor(x), f = x - i, g = f*f*(3 - 2*f); return nz[i]*(1 - g) + nz[i+1]*g; };
   const dw = new Float32Array(n), hd = Math.max(1, Math.round(h*.8));
-  for (let i = 0; i < n; i++){ const a = pts[Math.max(0, i-hd)], b = pts[Math.min(n-1, i+hd)], d = Math.hypot(b[0]-a[0], b[1]-a[1]) || 1, c = Math.max(0, (b[1]-a[1])/d); dw[i] = .72 + sty.dn*c*c; }
+  for (let i = 0; i < n; i++){ const a = pts[Math.max(0, i-hd)], b = pts[Math.min(n-1, i+hd)], d = Math.hypot(b[0]-a[0], b[1]-a[1]) || 1, c = Math.max(0, (b[1]-a[1])/d), cu = Math.max(0, (a[1]-b[1])/d); dw[i] = .72 + sty.dn*c*c - (sty.up || 0)*cu*cu; }   // bajadas cargadas, subidas finas
   for (let it = 0; it < 3; it++) for (let i = 1; i < n - 1; i++) dw[i] = (dw[i-1] + 2*dw[i] + dw[i+1])/4;
   const tin = Math.min(L*.12, U*.9*sty.tap), tout = Math.min(L*.25, U*1.6*sty.tap);
   for (let i = 0; i < n; i++){ let m = 0, c = 0; for (let j = Math.max(0, i-4); j <= Math.min(n-1, i+4); j++){ m += lv[j]; c++; }
@@ -3194,13 +3235,17 @@ function inkW(pts, sty){
 }
 function inkWOf(st){ const k = PEN_STYLE; st._w = st._w || {}; return st._w[k] || (st._w[k] = inkW(st.pts, PEN_STY[k])); }
 // entinta los segmentos i0..i1-1 de un trazo con ancho variable (trozos de igual ancho en un mismo camino, puntas redondas)
-function inkRun(ctx, pts, w, i0, i1, base, minW){
-  const K = (PEN_STY[PEN_STYLE] || {}).k || 1; let cur = -1, open = false;
-  for (let i = Math.max(0, i0); i < Math.min(i1, pts.length - 1); i++){
-    const q = Math.round(Math.max(minW || 0, base*K*(w[i] + w[i+1])/2)*10)/10;
-    if (q !== cur){ if (open) ctx.stroke(); ctx.beginPath(); ctx.lineWidth = q; ctx.moveTo(pts[i][0], pts[i][1]); cur = q; open = true; }
-    ctx.lineTo(pts[i+1][0], pts[i+1][1]); }
-  if (open) ctx.stroke();
+function inkRun(ctx, pts, w, i0, i1, base, minW){   /*@@R9-SUAVE contorno relleno: bordes continuos, puntas redondas */
+  const K = (PEN_STY[PEN_STYLE] || {}).k || 1, n = pts.length, a = Math.max(0, i0), b = Math.min(i1, n - 1); if (b <= a) return;
+  const hw = i => Math.max(minW || 0, base*K*w[i])/2, Lf = [], Rt = [];
+  for (let i = a; i <= b; i++){ const p = pts[Math.max(0, i - 2)], q = pts[Math.min(n - 1, i + 2)], dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy) || 1e-9, h = hw(i);
+    Lf.push([pts[i][0] - dy/d*h, pts[i][1] + dx/d*h]); Rt.push([pts[i][0] + dy/d*h, pts[i][1] - dx/d*h]); }
+  const fs = ctx.fillStyle; ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.moveTo(Lf[0][0], Lf[0][1]);
+  for (let i = 1; i < Lf.length; i++) ctx.lineTo(Lf[i][0], Lf[i][1]);
+  for (let i = Rt.length - 1; i >= 0; i--) ctx.lineTo(Rt[i][0], Rt[i][1]);
+  ctx.closePath(); ctx.fill('nonzero');
+  for (const j of [a, b]){ ctx.beginPath(); ctx.arc(pts[j][0], pts[j][1], hw(j), 0, TAU); ctx.fill(); }   // puntas redondas (aparte: no restan)
+  ctx.fillStyle = fs;
 }
 function inkSetup(ctx, color, pen = 1){ ctx.strokeStyle = color; ctx.lineWidth = PEN * pen; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; }
 
@@ -3699,20 +3744,21 @@ function newSlots(){
   // (Fase D) 4 de las 12 casillas son CREATIVAS (plan expresivo); las otras 8 siguen el gusto medido. Posiciones al azar.
   const slots = order.slice(0, SLOT_COUNT), okExpr = i => !FAMILIES[slots[i]].mono && !FAMILIES[slots[i]].text && !FAMILIES[slots[i]].hershey;
   // (2026-12-10) tipo de firma: Mixta = 6 de texto, 4 de inicial + gesto y 2 de rúbrica libre; o todo de un tipo
-  const mix = state.mix || 'mixta', intent = new Array(SLOT_COUNT).fill(null); let MU_AUTO = -1;
+  const mix = state.mix || 'mixta', intent = new Array(SLOT_COUNT).fill(null); const MU_AUTO = new Map();
   // (ronda 9) «Todas»: 4 casillas son «De muñeca» (letras rápidas + garabato); en Mixta, 5 autógrafos y 3 de letras
   if (fams.length > 1 && fams.includes('muneca') && mix !== 'gesto' && mix !== 'libre'){ const LET = ['clasica', 'elegante', 'ejecutiva', 'artistica', 'vertical', 'rapida', 'creativa'];
     slots.forEach((f, i) => { if (f === 'muneca') slots[i] = pick(Math.random, LET); });
-    const cand = slots.map((_, i) => i).filter(i => !FAMILIES[slots[i]].mono).sort(() => Math.random() - .5); cand.slice(0, 4).forEach(i => { slots[i] = 'muneca'; }); }
+    const cand = slots.map((_, i) => i).filter(i => !FAMILIES[slots[i]].mono).sort(() => Math.random() - .5); cand.slice(0, mix === 'mixta' ? 3 : 4).forEach(i => { slots[i] = 'muneca'; }); }
   if (mix === 'gesto' || mix === 'libre') slots.forEach((_, i) => { if (okExpr(i)) intent[i] = mix; });
   else if (mix === 'mixta'){ const ix = slots.map((_, i) => i).filter(okExpr).sort(() => Math.random() - .5); ix.slice(0, 2).forEach(i => { intent[i] = 'gesto'; }); ix.slice(2, 4).forEach(i => { intent[i] = 'libre'; });   // (ronda 9) 5 de 12 autógrafos:
-    if (ix[4] != null){ slots[ix[4]] = 'muneca'; MU_AUTO = ix[4]; } else ix.slice(4, 5).forEach(i => { intent[i] = 'gesto'; }); }   // 4 nuestros + 1 «autógrafo de muñeca»
+    const XS = ['famoso', 'aguja', pick(Math.random, ['barca', 'estrella', 'latigazo', 'degradado'])].sort(() => Math.random() - .5);
+    ix.slice(4, 7).forEach((i, k) => { slots[i] = 'muneca'; MU_AUTO.set(i, XS[k]); }); }   // 4 nuestros + 3 «autógrafos de ejecutivo»
   const okTxt = i => okExpr(i) && !intent[i];
   const exprIdx = new Set(slots.map((_, i) => i).filter(okTxt).sort(() => Math.random() - .5).slice(0, mix === 'mixta' ? 1 + ((Math.random()*2)|0) : EXPR_SLOTS - 1 + ((Math.random()*3)|0)));
   // (2026-12-08) variedad pedida por el usuario: una casilla por tanda es SOLO INICIALES o INICIAL + GARABATO (antes 0.8 % y 2 %)
   // (2026-12-10) en Mixta ya no: las casillas de gesto dan esa variedad sin repetir «A S»
   const capIdx = mix === 'mixta' ? -1 : slots.map((_, i) => i).filter(i => okTxt(i) && !exprIdx.has(i)).sort(() => Math.random() - .5)[0], capMode = Math.random() < .5 ? 'iniciales' : 'inicialGarabato';
-  state.cands = slots.map((f, i) => { const g = Array.from({ length: PER_SLOT }, () => ({ seed: randSeed(), family: f, ...(intent[i] ? { intent: intent[i], v: GESTO_V } : exprIdx.has(i) ? { plan: 'expresiva' } : {}), ...(i === capIdx ? { mode: capMode } : i === MU_AUTO ? { mode: 'autografoM' } : {}) })); g.expr = exprIdx.has(i); g.intent = intent[i]; return g; });
+  state.cands = slots.map((f, i) => { const g = Array.from({ length: PER_SLOT }, () => ({ seed: randSeed(), family: f, ...(intent[i] ? { intent: intent[i], v: GESTO_V } : exprIdx.has(i) ? { plan: 'expresiva' } : {}), ...(i === capIdx ? { mode: capMode } : MU_AUTO.has(i) ? { mode: 'autografoM:' + MU_AUTO.get(i) } : {}) })); g.expr = exprIdx.has(i); g.intent = intent[i]; return g; });
   const R = slotRanker(true); if (!R){ state.gen = (state.gen || 0) + 1; state.slots = []; setBusy(false); renderGrid(false); return; }
   const gen = state.gen = (state.gen || 0) + 1; state.ready = 0;
   runBatch(R, gen).then(slots => { if (!slots || gen !== state.gen) return; showBatch(slots); setBusy(false); state.ready = gen; })
@@ -3726,6 +3772,7 @@ function newSlots(){
 function classOf(g){
   if (g.meta && g.meta.intent) return 'auto:' + (g.topo === 'ristra' || g.topo === 'guirnalda' ? 'mmmm' : (g.topo || '-'));   // (ronda 7) gesto y libre juntos: un «huevo» es un huevo
   if (g.mode === 'autografo' && g.form && g.form.words && g.form.words.every(w => w.initialOnly || !w.chars || w.chars.length < 3)) return 'caps';
+  if (g.mode === 'munecaAuto') return 'munecaAuto:' + ((g.form && g.form.sub) || '-');   // (ronda 9)
   return MODE_CLASS[g.mode] || g.mode;
 }
 function sigDesc(g){
@@ -3816,7 +3863,7 @@ function slotRanker(fresh){
         for (let q = 0; q < 4; q++) out.push({ seed: randSeed(), family: fam, intent: group.intent, v: GESTO_V, ...(free.length ? { topo: free[(Math.random()*free.length)|0] } : {}) });
         return out; }
       const ms = (F.mono || F.text || F.hershey ? [] : ['apellido', 'inicialApellido', 'completo', 'nombreGarabato', 'abreviada']).filter(m => (modeN[MODE_CLASS[m] || m] || 0) < modeCap), fs = Object.keys(F.fl || {}).filter(k => k !== 'espiral' && k !== 'ocho' && (flN[k] || 0) < 2 && (FL_AES[k] ?? 1) >= .8);
-      for (let q = 0; q < 4; q++){ const sp = { seed: randSeed(), family: fam, ...(group.expr ? { plan: 'expresiva' } : {}) };
+      for (let q = 0; q < 4; q++){ const sp = { seed: randSeed(), family: fam, ...(group.expr ? { plan: 'expresiva' } : {}), ...(/^autografoM/.test(group[0].mode || '') ? { mode: group[0].mode } : {}) };   // (ronda 9) conserva el tipo forzado
         if (ms.length) sp.mode = ms[(Math.random()*ms.length)|0]; if (fs.length) sp.forceFl = fs[(Math.random()*fs.length)|0]; out.push(sp); }
       return out; },
     commit(best, group){
