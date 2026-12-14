@@ -761,6 +761,27 @@ header.site .logo svg{width:52px;height:24px;color:#2042c9}
 @media (prefers-reduced-motion:no-preference){.sh-ic svg{animation:shb 1.8s ease-in-out infinite}}
 @keyframes shb{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
 @media (max-width:760px){.scrollhint{font-size:13.5px;margin-top:14px;padding:8px 12px 8px 8px}}
+/*@@R9-MOVIL (ronda 9, fase 4) móvil: la primera firma antes */
+.moreopts{display:none}
+@media (max-width:700px){
+  .scrollhint{display:none}
+  .hero-txt .trust{display:none}
+  .dock .namebar .cta svg{display:none}
+  .dock:not(.showopts) .step.s3,.dock:not(.showopts) .opts{display:none}
+  .moreopts{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+  .moreopts svg{width:18px;height:18px;transition:transform .2s}
+  .dock.showopts .moreopts svg{transform:rotate(180deg)}
+  .dock .namebar{flex-wrap:nowrap;gap:8px}
+  .dock .namebar input{min-width:0;flex:1 1 auto}
+  .dock .namebar .cta{flex:0 0 auto;padding:0 14px;white-space:nowrap}
+  .dock .vari{margin-top:10px;padding:6px 8px}
+  .dock .vari .vari-t{display:none}
+  .dock .vchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%}
+  .dock .vchips::-webkit-scrollbar{display:none}
+  .dock .vchips>*{flex:0 0 auto}
+  .stylepick{margin-top:14px}
+  .stylepick .sp-s{display:none}
+}
 </style>
 </head>
 <body>
@@ -809,8 +830,9 @@ header.site .logo svg{width:52px;height:24px;color:#2042c9}
       <div class="sp-head"><h2 class="sp-t step"><span class="n" aria-hidden="true">2</span>Elige un estilo de firma</h2><span class="sp-s">Toca uno para ver solo firmas de ese tipo</span></div>
       <div class="styles" id="fams" role="radiogroup" aria-label="Estilo de firma"></div>
     </div>
+    <button type="button" class="moreopts" id="moreOpts" aria-expanded="false" aria-controls="optsBox">Más ajustes: pluma, fondo y tipo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <p class="step s3"><span class="n" aria-hidden="true">3</span>Ajusta la pluma y la firma</p>
-    <div class="opts">
+    <div class="opts" id="optsBox">
       <span class="k">Pluma</span>
       <div class="line">
         <div class="sw" id="inks" aria-label="Color de tinta"></div>
@@ -3452,6 +3474,7 @@ function renderVari(){
 }
 nameEl.addEventListener('input', () => { baseName = nameEl.value; renderVari(); });
 renderVari();
+{ const mo = $('moreOpts'), dk = $('dock'); if (mo && dk) mo.onclick = () => { const on = dk.classList.toggle('showopts'); mo.setAttribute('aria-expanded', on ? 'true' : 'false'); }; }   // (ronda 9, móvil)
 { const ps = $('penSty'); try { const v = localStorage.getItem('hmf-pen'); if (v && v in PEN_STY) PEN_STYLE = v; } catch(e){}   // (ronda 9)
   if (ps){ ps.value = PEN_STYLE; ps.onchange = () => { if (!(ps.value in PEN_STY)) return; PEN_STYLE = ps.value; try { localStorage.setItem('hmf-pen', PEN_STYLE); } catch(e){} repaintAll(); }; } }
 INKS.forEach(c => { const b = document.createElement('button'); b.style.background = c; b.dataset.ink = c; b.setAttribute('aria-label', 'Tinta ' + c);
