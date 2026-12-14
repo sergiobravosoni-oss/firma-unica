@@ -1204,7 +1204,7 @@ const HFONTS = {"allure":{"xh":360,"cap":500.0,"g":{" ":[378,[]],"'":[173,[[[98,
 Object.assign(HFONTS, EMS9);   // (ronda 9)
 FAM_KEYS.forEach(k => { FAMILIES[k].key = k; });
 const MODE_LABEL = { autografo:'autógrafo', dibujada:'tu trazo', completo:'nombre completo', nombreGarabato:'nombre + apellido rápido', inicialGarabato:'inicial + garabato',
-  inicialApellido:'inicial + apellido', muneca:'letras + garabato', iniciales:'iniciales', abreviada:'abreviada', apellido:'apellido', monograma:'monograma', inicial:'inicial', texto:'', gesto:'inicial + gesto', libre:'rúbrica libre' };
+  inicialApellido:'inicial + apellido', muneca:'letras + garabato', munecaAuto:'autógrafo de muñeca', iniciales:'iniciales', abreviada:'abreviada', apellido:'apellido', monograma:'monograma', inicial:'inicial', texto:'', gesto:'inicial + gesto', libre:'rúbrica libre' };
 
 /* Complejidad (0-4): cuántas rúbricas, de qué nivel, y cuánto adorno lleva la mayúscula.
    Orden en que una firma real se complica: subrayado → retorno → punto → inicial adornada → lazos/zigzag → envolvente → cruces/espiral */
@@ -1483,7 +1483,8 @@ function sigTokens(t, seed){
 /* (ronda 9) composiciones del estilo «De muñeca» (las que más usa Fontio, sin sus rayas que tachan):
    inicial + apellido, nombre completo, mayúscula gigante con el resto pequeño, nombre + apellido que se vuelve garabato,
    nombre + inicial, abreviado, apellido primero y dos iniciales + apellido. Casi todas terminan en garabato de muñeca. */
-function chooseMunecaForm(tk, r){
+function chooseMunecaForm(tk, r, force){
+  if (force === 'autografoM') return munecaAuto(tk, r);
   const U = tk.units ? tk.units.map(u => u.core) : tk.slice(), g = tk[0], s2 = tk.length > 1 ? tk[tk.length - 1] : null;
   const I = w => [...w][0].toLocaleUpperCase('es'), cut = (w, n) => [...w].slice(0, n).join('');
   const form = { mode:'muneca', words:[], tail:false, sub:'' };
@@ -1509,11 +1510,22 @@ function chooseMunecaForm(tk, r){
   form.tail = [...lastW.replace(/\./g, '')].length > 1 && (form.sub === 'truncado' || chance(r, endsDot ? .2 : .62));
   return form;
 }
+/* (ronda 9) autógrafo de muñeca: ideas de los autógrafos de Fontio hechas con nuestras piezas.
+   degradado: la inicial y 1–2 letras se vuelven onda larga | latigazo: entrada larga y baja, palabras unidas, apellido cortado |
+   estrella: mayúscula gigante con lazo abierto de entrada que pasa por debajo. */
+function munecaAuto(tk, r){
+  const g = tk[0], s2 = tk.length > 1 ? tk[tk.length - 1] : null, I = w => [...w][0].toLocaleUpperCase('es'), cut = (w, n) => [...w].slice(0, n).join('');
+  const sub = wpick(r, { degradado: 1.3, latigazo: s2 ? 1 : 0, estrella: 1 }), form = { mode:'munecaAuto', words:[], tail:true, sub, auto:true };
+  if (sub === 'degradado') form.words = s2 && chance(r, .45) ? [I(g), cut(s2, ri(r, 2, 3))] : [cut(g, ri(r, 2, 3))];
+  else if (sub === 'latigazo') form.words = [cut(g, Math.max(2, Math.min([...g].length, ri(r, 3, 5)))), cut(s2, Math.max(2, Math.min([...s2].length, ri(r, 3, 5))))];
+  else form.words = s2 ? [g, cut(s2, Math.max(2, Math.min([...s2].length, ri(r, 3, 6))))] : [g];
+  return form;
+}
 /* garabato de muñeca que sigue a la última letra: ondas que se apagan (guirnalda, ristra apretada, arcada u ola) y un
    latigazo de salida que sube. Coordenadas sin inclinar (la inclinación se aplica después a toda la firma). */
-function munecaTail(sp, U, r){
+function munecaTail(sp, U, r, long){
   const e = sp[sp.length - 1], kind = wpick(r, { guirnalda: 2.2, ristra: 1.4, arcada: 1, ola: 1.3 });
-  const n = kind === 'ristra' ? ri(r, 4, 7) : ri(r, 2, 5), yb = clamp(e[1], -U*.1, U*.35);
+  const n = (kind === 'ristra' ? ri(r, 4, 7) : ri(r, 2, 5)) + (long ? ri(r, 3, 5) : 0), yb = clamp(e[1], -U*.1, U*.35);
   let A = U*(kind === 'ristra' ? rf(r, .55, .8) : rf(r, .6, 1.05)), lam = U*(kind === 'ristra' ? rf(r, .2, .3) : rf(r, .34, .55));
   const dec = rf(r, .74, .9), comp = rf(r, .86, 1.04), pts = [e]; let x = e[0] + U*.08;
   pts.push([x, yb + (e[1] > yb ? -U*.04 : U*.04)]);
@@ -1539,7 +1551,7 @@ function chooseTextForm(tk, r){
 const MODE_AES = { autografo:1, apellido:1.6, inicialApellido:1.5, completo:1.2, nombreGarabato:.75, inicialGarabato:.35, abreviada:.7, iniciales:.7 };
 function chooseForm(tk, r, F, force){
   if (!tk.length) return null;
-  if (F.fontio) return chooseMunecaForm(tk, r);   // (ronda 9)
+  if (F.fontio) return chooseMunecaForm(tk, r, force);   // (ronda 9)
   if (F.text || F.hershey) return chooseTextForm(tk, r);
   // "JP", "SB": siglas escritas juntas en mayúsculas = iniciales
   if (tk.length === 1 && /^[A-ZÀ-ÖØ-Þ]{2,3}$/.test(tk[0])) tk = [...tk[0]];
@@ -2465,10 +2477,10 @@ function build(spec, tokens, cplx){
     // las mismas rúbricas, control anti-tachado y ranking que el resto
     const fk = pick(r, F.hershey), HF = HFONTS[fk], k = P.xh / HF.xh * P.wid, ky = P.xh / HF.xh, plain = c => c.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const raw = [], lines = [], capsAll = [], marks = []; let x = 0, capRaw = -1;
-    if (F.fontio){ const rq = mulberry((spec.seed ^ 0x2545f491) >>> 0 || 13), gig = form.sub === 'gigante';   // (ronda 9)
+    if (F.fontio){ const rq = mulberry((spec.seed ^ 0x2545f491) >>> 0 || 13), gig = form.sub === 'gigante' || form.sub === 'estrella' || form.sub === 'degradado';   // (ronda 9)
       P.capK = gig ? rf(rq, 2.1, 2.8) : rf(rq, 1.35, 1.85); P.capK2 = 1 + (P.capK - 1)*rf(rq, .3, .55); P.lowK = gig ? rf(rq, .66, .8) : rf(rq, .78, .92);
       P.comp = rf(rq, .8, .94); P.decae = chance(rq, .45) ? rf(rq, .74, .86) : 1; P.gap = rf(rq, .35, .7);
-      P.tuck = gig ? rf(rq, .62, .78) : rf(rq, .74, .92); P.link = form.words.length === 2 && chance(rq, .3); P.dots = form.sub === 'truncado' && chance(rq, .3); P.entry = form.sub !== 'apellidoPrimero' && chance(rq, gig ? .55 : .32); P.rq = rq; }
+      P.tuck = gig ? rf(rq, .62, .78) : rf(rq, .74, .92); P.link = form.words.length === 2 && (form.sub === 'latigazo' || chance(rq, .3)); P.dots = form.sub === 'truncado' && chance(rq, .3); P.entry = form.sub === 'estrella' || form.sub === 'latigazo' || (form.sub !== 'apellidoPrimero' && chance(rq, gig ? .55 : .32)); P.rq = rq; }
     const mK = (c, first, wi) => !F.fontio ? 1 : (first && /[A-ZÁÉÍÓÚÑ]/.test(c)) ? (wi ? P.capK2 : P.capK) : P.lowK;
     form.words.forEach((w, wi) => {
       const x0w = x; let first = true;
@@ -2519,7 +2531,8 @@ function build(spec, tokens, cplx){
       if (P.entry && capRaw >= 0 && raw[capRaw] && raw[capRaw].length > 2){ const sp = raw[capRaw], p0 = sp[0]; let xl = Infinity; for (const q of sp) xl = Math.min(xl, q[0]);
         if (p0[0] < xl + U*.6 && p0[1] < U*1.2){ const L = U*rf(rq, 1.4, 2.8);
           // (idea de Fontio «Estrella») a veces la entrada es un gran lazo abierto que pasa por debajo de la mayúscula
-          const ent = chance(rq, .4) ? [[p0[0] + U*rf(rq, .9, 1.6), -U*rf(rq, .55, .8)], [p0[0] - L*.35, -U*rf(rq, .9, 1.2)], [p0[0] - L, -U*rf(rq, .2, .45)], [p0[0] - L*.55, p0[1] + U*rf(rq, .05, .3)], p0]
+          const ent = form.sub === 'latigazo' ? [[p0[0] - L*1.7, p0[1] + U*rf(rq, .2, .6)], [p0[0] - L*.8, p0[1] + U*rf(rq, .05, .25)], p0]
+            : form.sub === 'estrella' || chance(rq, .4) ? [[p0[0] + U*rf(rq, .9, 1.6), -U*rf(rq, .55, .8)], [p0[0] - L*.35, -U*rf(rq, .9, 1.2)], [p0[0] - L, -U*rf(rq, .2, .45)], [p0[0] - L*.55, p0[1] + U*rf(rq, .05, .3)], p0]
             : [[p0[0] - L, p0[1] - U*rf(rq, .25, .7)], [p0[0] - L*.45, p0[1] - U*rf(rq, .05, .25)], p0];
           raw[capRaw] = spline(ent, 8).concat(sp.slice(1)); } }
       if (P.link && P.raw0 > 0 && raw[P.raw0]){ const A = raw[P.raw0 - 1], B = raw[P.raw0], a = A[A.length - 1], b0 = B[0];   // idea tomada de Fontio: las palabras unidas por un latigazo bajo
@@ -2527,7 +2540,7 @@ function build(spec, tokens, cplx){
           raw[P.raw0 - 1] = A.concat(spline([a, [a[0] + (b0[0] - a[0])*.3, lo], [a[0] + (b0[0] - a[0])*.75, lo + U*.05], b0], 8).slice(1), B.slice(1)); raw.splice(P.raw0, 1); P.raw0--; } }
       if (P.dots && !form.tail){ let xe = -Infinity; for (const sp of raw) for (const q of sp) xe = Math.max(xe, q[0]); for (let j = 0; j < 3; j++) P.dotPts = (P.dotPts || []).concat([[xe + U*(.45 + j*.32), U*(.05 + j*.06)]]); }
       if (form.tail){ let li = -1, bxx = -Infinity; raw.forEach((sp, i) => { if (i < (P.raw0 || 0)) return; const e = sp[sp.length - 1], sc2 = e[0] - 2.5*Math.max(0, e[1] - U*.55); if (sp.length > 2 && sc2 > bxx){ bxx = sc2; li = i; } });
-        if (li >= 0){ const t = munecaTail(raw[li], U*P.lowK, rq); raw[li] = raw[li].concat(t.slice(1)); } } }
+        if (li >= 0){ const t = munecaTail(raw[li], U*P.lowK, rq, form.sub === 'degradado' || form.sub === 'latigazo'); raw[li] = raw[li].concat(t.slice(1)); } } }
     for (const s of raw){ const sm = s.length > 2 ? spline(s, 6) : s; strokes.push({ c: s.length > 2 ? handWobble(sm, r, P.xh*.024) : sm, name: true }); lastMain = strokes.length - 1; }
     for (const m of marks) strokes.push({ c: m, accent: true });
     if (F.fontio && P.dotPts) for (const q of P.dotPts) strokes.push({ c: [q], dot: true });   // (ronda 9) puntos suspensivos
@@ -3677,19 +3690,20 @@ function newSlots(){
   // (Fase D) 4 de las 12 casillas son CREATIVAS (plan expresivo); las otras 8 siguen el gusto medido. Posiciones al azar.
   const slots = order.slice(0, SLOT_COUNT), okExpr = i => !FAMILIES[slots[i]].mono && !FAMILIES[slots[i]].text && !FAMILIES[slots[i]].hershey;
   // (2026-12-10) tipo de firma: Mixta = 6 de texto, 4 de inicial + gesto y 2 de rúbrica libre; o todo de un tipo
-  const mix = state.mix || 'mixta', intent = new Array(SLOT_COUNT).fill(null);
+  const mix = state.mix || 'mixta', intent = new Array(SLOT_COUNT).fill(null); let MU_AUTO = -1;
   // (ronda 9) «Todas»: 4 casillas son «De muñeca» (letras rápidas + garabato); en Mixta, 5 autógrafos y 3 de letras
   if (fams.length > 1 && fams.includes('muneca') && mix !== 'gesto' && mix !== 'libre'){ const LET = ['clasica', 'elegante', 'ejecutiva', 'artistica', 'vertical', 'rapida', 'creativa'];
     slots.forEach((f, i) => { if (f === 'muneca') slots[i] = pick(Math.random, LET); });
     const cand = slots.map((_, i) => i).filter(i => !FAMILIES[slots[i]].mono).sort(() => Math.random() - .5); cand.slice(0, 4).forEach(i => { slots[i] = 'muneca'; }); }
   if (mix === 'gesto' || mix === 'libre') slots.forEach((_, i) => { if (okExpr(i)) intent[i] = mix; });
-  else if (mix === 'mixta'){ const ix = slots.map((_, i) => i).filter(okExpr).sort(() => Math.random() - .5); ix.slice(0, 3).forEach(i => { intent[i] = 'gesto'; }); ix.slice(3, 5).forEach(i => { intent[i] = 'libre'; }); }   // (ronda 9) 5 de 12 autógrafos
+  else if (mix === 'mixta'){ const ix = slots.map((_, i) => i).filter(okExpr).sort(() => Math.random() - .5); ix.slice(0, 2).forEach(i => { intent[i] = 'gesto'; }); ix.slice(2, 4).forEach(i => { intent[i] = 'libre'; });   // (ronda 9) 5 de 12 autógrafos:
+    if (ix[4] != null){ slots[ix[4]] = 'muneca'; MU_AUTO = ix[4]; } else ix.slice(4, 5).forEach(i => { intent[i] = 'gesto'; }); }   // 4 nuestros + 1 «autógrafo de muñeca»
   const okTxt = i => okExpr(i) && !intent[i];
   const exprIdx = new Set(slots.map((_, i) => i).filter(okTxt).sort(() => Math.random() - .5).slice(0, mix === 'mixta' ? 1 + ((Math.random()*2)|0) : EXPR_SLOTS - 1 + ((Math.random()*3)|0)));
   // (2026-12-08) variedad pedida por el usuario: una casilla por tanda es SOLO INICIALES o INICIAL + GARABATO (antes 0.8 % y 2 %)
   // (2026-12-10) en Mixta ya no: las casillas de gesto dan esa variedad sin repetir «A S»
   const capIdx = mix === 'mixta' ? -1 : slots.map((_, i) => i).filter(i => okTxt(i) && !exprIdx.has(i)).sort(() => Math.random() - .5)[0], capMode = Math.random() < .5 ? 'iniciales' : 'inicialGarabato';
-  state.cands = slots.map((f, i) => { const g = Array.from({ length: PER_SLOT }, () => ({ seed: randSeed(), family: f, ...(intent[i] ? { intent: intent[i], v: GESTO_V } : exprIdx.has(i) ? { plan: 'expresiva' } : {}), ...(i === capIdx ? { mode: capMode } : {}) })); g.expr = exprIdx.has(i); g.intent = intent[i]; return g; });
+  state.cands = slots.map((f, i) => { const g = Array.from({ length: PER_SLOT }, () => ({ seed: randSeed(), family: f, ...(intent[i] ? { intent: intent[i], v: GESTO_V } : exprIdx.has(i) ? { plan: 'expresiva' } : {}), ...(i === capIdx ? { mode: capMode } : i === MU_AUTO ? { mode: 'autografoM' } : {}) })); g.expr = exprIdx.has(i); g.intent = intent[i]; return g; });
   const R = slotRanker(true); if (!R){ state.gen = (state.gen || 0) + 1; state.slots = []; setBusy(false); renderGrid(false); return; }
   const gen = state.gen = (state.gen || 0) + 1; state.ready = 0;
   runBatch(R, gen).then(slots => { if (!slots || gen !== state.gen) return; showBatch(slots); setBusy(false); state.ready = gen; })
@@ -3722,7 +3736,7 @@ function descDist(a, b){
   return (1 - cg) + .6*(1 - co) + .4*Math.min(1, Math.abs(a.la - b.la)) + (a.mode !== b.mode ? .25 : 0) + .35*(1 - inter/uni);
 }
 const DIV_D0 = .75, DIV_W = 14;
-const RANK_MODE = { muneca:5, autografo:3, apellido:6, inicialApellido:6, completo:4, texto:0, monograma:0, nombreGarabato:-2, abreviada:-3, iniciales:-2, inicial:-2, inicialGarabato:-8 };
+const RANK_MODE = { muneca:5, munecaAuto:5, autografo:3, apellido:6, inicialApellido:6, completo:4, texto:0, monograma:0, nombreGarabato:-2, abreviada:-3, iniciales:-2, inicial:-2, inicialGarabato:-8 };
 const RANK_FL = { cruce:3, retorno:3, latigo:2, remate:2, subrayado:1, '-':1, capLazo:1, ocho:-8, rubrica:-3, ola:-2, lazoFinal:-5, envolvente:-1 };   // distancia a partir de la cual dos firmas ya se ven distintas; castigo máximo por parecido
 /* Elige, para cada casilla, la mejor de sus candidatas cuidando que las 12 no se repitan: calidad + realismo + gustos, menos un
    castigo que crece cuanto más se parece (huella visual) a las ya elegidas en este lote y, más suave, a las del lote anterior
